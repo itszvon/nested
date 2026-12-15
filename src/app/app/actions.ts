@@ -1034,6 +1034,7 @@ export async function setPinned(
 export async function trashNode(
   kind: "folder" | "file",
   id: string,
+  keepChildren = false,
 ): Promise<ActionResult> {
   await requireUser();
   const supabase = await createClient();
@@ -1041,6 +1042,7 @@ export async function trashNode(
   const { error } = await supabase.rpc("trash_node", {
     p_kind: kind,
     p_id: id,
+    p_keep_children: keepChildren,
   });
 
   if (error) return { ok: false, error: explain(error.message) };

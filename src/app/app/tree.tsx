@@ -502,12 +502,16 @@ export function WorkspaceTree({
     }
   }
 
-  async function commitTrash() {
+  async function commitTrash(keepChildren = false) {
     if (!trashTarget) return;
     const target = trashTarget;
     setTrashTarget(null);
 
-    const result = await trashNode(target.type === "folder" ? "folder" : "file", target.id);
+    const result = await trashNode(
+      target.type === "folder" ? "folder" : "file",
+      target.id,
+      keepChildren,
+    );
     if (!result.ok) {
       setNotice(result.error);
       return;
@@ -594,6 +598,12 @@ export function WorkspaceTree({
   }
 
   const trashCounts = trashTarget ? countSubtree(trashTarget) : null;
+  const trashFiles = trashCounts?.files ?? 0;
+  const trashFolders = trashCounts?.folders ?? 0;
+  const trashHasContents = trashFiles + trashFolders > 0;
+  const trashParentName = trashTarget?.parentId
+    ? (workspace.index.get(trashTarget.parentId)?.name ?? "the parent folder")
+    : "the root area";
 
   return (
     <>
@@ -1108,12 +1118,26 @@ export function WorkspaceTree({
           title={`Move ${trashTarget.type === "folder" ? "folder" : "file"} to trash`}
           body={
             trashTarget.type === "folder"
-              ? `“${trashTarget.name}” and everything inside it goes to the trash: ${trashCounts?.folders ?? 0} subfolders, ${trashCounts?.files ?? 0} files. You can restore it for 30 days.`
+              ? trashHasContents
+                ? `“${trashTarget.name}” contains ${trashFiles} file${trashFiles === 1 ? "" : "s"} and ${trashFolders} subfolder${trashFolders === 1 ? "" : "s"}. Keep contents moves them up to ${trashParentName} and trashes only this folder; delete with contents sends everything to the trash. You can restore a trashed folder for 30 days.`
+                : `“${trashTarget.name}” is empty. It goes to the trash and can be restored for 30 days.`
               : `“${trashTarget.name}” goes to the trash. You can restore it for 30 days.`
           }
-          confirmLabel="Move to trash"
+          confirmLabel={
+            trashTarget.type === "folder" && trashHasContents
+              ? "Delete with contents"
+              : "Move to trash"
+          }
+          secondaryLabel={
+            trashTarget.type === "folder" && trashHasContents ? "Keep contents" : undefined
+          }
+          onSecondary={
+            trashTarget.type === "folder" && trashHasContents
+              ? () => void commitTrash(true)
+              : undefined
+          }
           onClose={() => setTrashTarget(null)}
-          onConfirm={commitTrash}
+          onConfirm={() => void commitTrash(false)}
         />
       ) : null}
     </>

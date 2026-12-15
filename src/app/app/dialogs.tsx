@@ -1173,12 +1173,17 @@ export function ConfirmDialog({
   confirmLabel,
   onClose,
   onConfirm,
+  secondaryLabel,
+  onSecondary,
 }: {
   title: string;
   body: string;
   confirmLabel: string;
   onClose: () => void;
   onConfirm: () => void;
+  /** Optional second outcome, shown between Cancel and confirm. */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }) {
   return (
     <Modal title={title} onClose={onClose}>
@@ -1192,6 +1197,15 @@ export function ConfirmDialog({
           >
             Cancel
           </button>
+          {secondaryLabel && onSecondary ? (
+            <button
+              type="button"
+              onClick={onSecondary}
+              className="h-8 border border-rule px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink hover:border-rule-strong"
+            >
+              {secondaryLabel}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onConfirm}

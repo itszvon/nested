@@ -92,7 +92,7 @@ Rules:
 - Name unique per `(owner_id, parent_id)` among non-deleted rows, case-insensitive.
 - A project root cannot be moved inside another folder.
 - A folder can never become its own ancestor, checked by recursive walk in a trigger.
-- Trashing a folder trashes its whole subtree in one transaction and stamps the same `trash_root_id`.
+- Trashing a folder either trashes its whole subtree in one transaction and stamps the same `trash_root_id`, or moves its direct children up to the parent first and trashes only the folder. The choice is made per delete.
 
 ### files
 | column | type | notes |
@@ -177,7 +177,7 @@ Over-quota saves are refused with a message naming the number of bytes to free a
 - Sidebar lists root-area files, then projects, each expandable. Trash is a button in the tree toolbar, opening a dialog rather than a row at the bottom.
 - Create folders inside any folder, at any depth. Create files inside any folder or at root.
 - Rename inline (F2), Enter commits, Escape cancels.
-- Delete moves to trash with a confirmation stating the counts.
+- Delete moves to trash with a confirmation stating the counts. A folder with contents offers two outcomes: keep the contents (direct children move up to the parent, collisions get ` (moved)`) and trash only the folder, or trash the folder with everything inside it.
 - Drag and drop to move files and folders anywhere in the tree, including across projects. Project roots are not draggable. Dropping a folder in the root area promotes it to a project.
 - Move errors appear in an inline notice above the tree: name collision, project-into-folder, cycle attempt.
 - Keyboard: arrows navigate (Right/Left expand and collapse), Enter opens or toggles, Home/End jump, F2 renames, Delete trashes. Space ticks a row only while select mode is on.
@@ -187,7 +187,7 @@ Over-quota saves are refused with a message naming the number of bytes to free a
 ### Trash
 
 - Lists top-level trashed items with their original path, deletion time, size, and days remaining.
-- **Restore** returns the item and its subtree to its original parent, or to the root area if the parent no longer exists. Name collisions get ` (restored)`.
+- **Restore** returns the item and its subtree to its original parent, or to the root area if the parent no longer exists. Name collisions get ` (restored)`. A folder trashed with its contents kept restores empty, and its former children stay where they were moved.
 - **Delete forever** purges one item and its subtree, including versions.
 - **Empty trash** purges everything after a typed confirmation.
 - Restored items reappear with their versions intact.

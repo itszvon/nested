@@ -538,7 +538,10 @@ export type Database = {
           snapshot_id: string
         }[]
       }
-      trash_node: { Args: { p_id: string; p_kind: string }; Returns: number }
+      trash_node: {
+        Args: { p_id: string; p_kind: string; p_keep_children?: boolean }
+        Returns: number
+      }
       unique_copy_name: {
         Args: {
           p_is_folder: boolean
