@@ -526,6 +526,10 @@ export type Database = {
           version_id: string
         }[]
       }
+      snapshot_file: {
+        Args: { p_file_id: string; p_label?: string }
+        Returns: string
+      }
       save_project: {
         Args: { p_items: Json; p_message: string; p_project_id: string }
         Returns: {

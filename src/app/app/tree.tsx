@@ -338,9 +338,16 @@ export function WorkspaceTree({
     python: "py",
     java: "java",
     javascript: "js",
+    typescript: "ts",
     html: "html",
     css: "css",
     cpp: "cpp",
+    go: "go",
+    rust: "rs",
+    sql: "sql",
+    bash: "sh",
+    json: "json",
+    yaml: "yaml",
   };
 
   /**
@@ -349,9 +356,13 @@ export function WorkspaceTree({
    */
   function withExtension(value: string, node: TreeNode | undefined) {
     if (!node || node.type !== "file" || node.kind !== "code") return value;
-    if (/\.(py|java|js|html|css|cpp|h|hpp)$/i.test(value)) return value;
-    const ext = DEFAULT_EXT[node.language ?? "python"] ?? "py";
-    return `${value}.${ext}`;
+    // Any dotted suffix counts as an extension the user typed, including the
+    // ones this map does not know.
+    if (/\.[^./]+$/.test(value)) return value;
+    // Keep the file's own extension: it is the language it was created with.
+    const current = node.name.match(/\.[^./]+$/)?.[0];
+    const ext = current ?? `.${DEFAULT_EXT[node.language ?? "python"] ?? "py"}`;
+    return `${value}${ext}`;
   }
 
   function setSelecting(next: boolean) {
@@ -542,9 +553,12 @@ export function WorkspaceTree({
         else selectFile(row.node.id);
         break;
       case " ":
-        if (!selectMode) break;
+        // The row is a treeitem, so Space must act like Enter: open the file
+        // or toggle the folder. In select mode it ticks the row instead.
         event.preventDefault();
-        toggleSelected(row.node.id);
+        if (selectMode) toggleSelected(row.node.id);
+        else if (row.node.type === "folder") toggle(row.node.id);
+        else selectFile(row.node.id);
         break;
       case "a":
         if (selectMode && (event.metaKey || event.ctrlKey)) {

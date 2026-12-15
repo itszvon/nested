@@ -74,6 +74,15 @@ export function Modal({
   children: React.ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // onClose is almost always an inline arrow, so keeping it in a ref lets the
+  // focus trap install once. With it in the dependency list every parent
+  // render tore the trap down and called previous.focus(), which pulled the
+  // caret out from under whatever the user was typing into.
+  const closeRef = useRef(onClose);
+
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -92,7 +101,7 @@ export function Modal({
 
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        closeRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -117,7 +126,7 @@ export function Modal({
       document.removeEventListener("keydown", onKey);
       previous?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div

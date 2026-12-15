@@ -18,7 +18,13 @@ import { languageLabel, languageStatus } from "@/lib/languages";
 import type { EditorSettings } from "@/lib/settings";
 import { RUNNER_ENABLED } from "@/lib/site";
 import { removeBlankLines, tidyBlankLines } from "@/lib/whitespace";
-import { getFileSnapshot, saveFile, saveProject, type SaveProjectItem } from "./actions";
+import {
+  getFileSnapshot,
+  saveFile,
+  saveProject,
+  snapshotFile,
+  type SaveProjectItem,
+} from "./actions";
 import { Modal, NotesDialog, SaveProjectDialog, VersionHistoryDialog } from "./dialogs";
 import { MarkdownToolbar } from "./markdown-toolbar";
 import type { EditorIssue } from "./editor";
@@ -275,6 +281,10 @@ export function FilePane({
         void deleteDraft(userId, file.id);
         return;
       }
+      // IndexedDB can answer after the first keystroke. Restoring then would
+      // throw away what the user just typed, so keep their work and let the
+      // normal draft timer replace the stale copy.
+      if (textRef.current !== file.content) return;
       setDraft(found);
       setText(found.text);
     });
@@ -410,7 +420,10 @@ export function FilePane({
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        requestSave();
+        // Save straight away. Asking for a version name here put a modal in
+        // front of the caret on every Ctrl+S, which swallowed the keystrokes
+        // that followed. The button still offers the optional name.
+        void save();
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "g") {
         event.preventDefault();
@@ -479,10 +492,15 @@ export function FilePane({
     if (!result.ok) throw new Error(result.error);
 
     for (const item of items) {
-      if (item.fileId !== file.id) deleteBuffer(item.fileId);
+      if (item.fileId === file.id) continue;
+      deleteBuffer(item.fileId);
+      // The draft is the crash copy of a buffer that no longer exists. Left
+      // behind, it would be restored over the saved text on the next open.
+      await deleteDraft(userId, item.fileId);
     }
 
     if (dirty) {
+      deleteBuffer(file.id);
       setSavedText(textRef.current);
       // save_project writes exactly one revision per included file.
       setRevision((current) => current + 1);
@@ -513,6 +531,11 @@ export function FilePane({
     setRevision(snapshot.revision);
     setConflict(false);
     setError(null);
+    // Their copy wins, so the local buffer and its crash copy must go too.
+    // Otherwise the stale draft would be restored over the server text later.
+    deleteBuffer(file.id);
+    setDraft(null);
+    await deleteDraft(userId, file.id);
   }
 
   /** Overwrite the server with the local buffer, using its own revision. */
@@ -523,6 +546,14 @@ export function FilePane({
       return;
     }
     setSaving(true);
+    // Both copies must survive the decision. save_file only versions what it
+    // writes, so the other device's save has to be stored first.
+    const preserved = await snapshotFile(file.id, "Other device's save before overwrite");
+    if (!preserved.ok) {
+      setSaving(false);
+      setError(preserved.error);
+      return;
+    }
     const result = await saveFile(file.id, textRef.current, snapshot.revision, "kept local buffer");
     setSaving(false);
 
@@ -536,6 +567,8 @@ export function FilePane({
     setSavedAt(new Date().toISOString());
     setConflict(false);
     setError(null);
+    setDraft(null);
+    deleteBuffer(file.id);
     await deleteDraft(userId, file.id);
     router.refresh();
   }
@@ -586,7 +619,16 @@ export function FilePane({
     setDraft(null);
   }
 
-  const size = new TextEncoder().encode(text).length;
+  // Byte size for the header. Encoding the whole document on every keystroke
+  // is O(n) work in the typing path; recompute once the user pauses instead.
+  const [size, setSize] = useState(() => new TextEncoder().encode(file.content).length);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSize(new TextEncoder().encode(text).length);
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [text]);
 
   return (
     <div

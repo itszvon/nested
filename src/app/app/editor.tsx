@@ -471,14 +471,24 @@ export function CodeEditor({
         history({ minDepth: 1000, newGroupDelay: 400 }),
         drawSelection(),
         dropCursor(),
-        EditorState.allowMultipleSelections.of(true),
-        rectangularSelection(),
-        indentOnInput(),
-        bracketMatching(),
-        closeBrackets(),
-        autocompletion(),
         highlightActiveLine(),
         highlightSelectionMatches(),
+        // Typing aids belong to code. In prose they fight the writer: a bracket
+        // inserts its partner, a word opens a completion box, and a newline
+        // re-indents. Text files are plain, as the spec promises.
+        ...(isCode
+          ? [
+              EditorState.allowMultipleSelections.of(true),
+              rectangularSelection(),
+              indentOnInput(),
+              bracketMatching(),
+              closeBrackets(),
+              autocompletion(),
+            ]
+          : [
+              // CodeMirror turns spellcheck off by default; prose wants it on.
+              EditorView.contentAttributes.of({ spellcheck: "true", autocorrect: "on" }),
+            ]),
         syntaxHighlighting(oneDarkHighlightStyle),
         syntaxHighlighting(greenStrings),
         fStringReplacements,
@@ -486,11 +496,22 @@ export function CodeEditor({
         makeTheme(settings.fontSize),
         EditorState.tabSize.of(settings.tabSize),
         keymap.of([
-          ...closeBracketsKeymap,
+          // Tab indents, so Escape is the documented way out of the editor: the
+          // next Tab moves focus like a normal control (WCAG 2.1.2). It must
+          // come first, because defaultKeymap binds Escape to simplifySelection
+          // and would otherwise swallow it. Returning false lets that still run.
+          {
+            key: "Escape",
+            run: (view) => {
+              view.setTabFocusMode(2000);
+              return false;
+            },
+          },
+          ...(isCode ? closeBracketsKeymap : []),
           ...defaultKeymap,
           ...searchKeymap,
           ...historyKeymap,
-          ...completionKeymap,
+          ...(isCode ? completionKeymap : []),
           ...foldKeymap,
           // Bold and italic belong to Markdown; code files keep their own set.
           ...(isCode ? [] : markdownKeymap),
@@ -521,6 +542,18 @@ export function CodeEditor({
 
     const view = new EditorView({ state, parent: host.current });
     onView(view);
+
+    // Opening a file should leave the caret in the document, not on the tree
+    // row or tab that opened it. Skip it when a dialog or another field is
+    // already taking input, so a file opened with ?versions=1 does not pull
+    // focus out of the version dialog.
+    const active = document.activeElement as HTMLElement | null;
+    const busyElsewhere = Boolean(
+      active &&
+        (active.closest('[role="dialog"]') ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)),
+    );
+    if (!busyElsewhere) view.focus();
 
     // The toolbar lives outside this dynamic chunk. It dispatches these two
     // events on the editor's own DOM node, so the right pane responds and the

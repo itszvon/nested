@@ -60,12 +60,17 @@ function prefixLines(view: EditorView, prefix: string): void {
     }
   }
 
-  const changes = [...starts].map((from) => {
-    const line = state.doc.lineAt(from);
-    return line.text.startsWith(prefix)
-      ? { from: line.from, to: line.from + prefix.length, insert: "" }
-      : { from: line.from, insert: prefix };
-  });
+  // Change sets are positional, so they must arrive in document order.
+  // Selection ranges can be created in any order (and multi-cursor is on), so
+  // an unsorted list would write prefixes at the wrong offsets.
+  const changes = [...starts]
+    .sort((a, b) => a - b)
+    .map((from) => {
+      const line = state.doc.lineAt(from);
+      return line.text.startsWith(prefix)
+        ? { from: line.from, to: line.from + prefix.length, insert: "" }
+        : { from: line.from, insert: prefix };
+    });
 
   if (changes.length === 0) return;
   view.dispatch({ changes });

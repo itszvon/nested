@@ -48,7 +48,7 @@ Consequences that are baked into this spec:
 - **Root area** — the level above projects. Holds projects and loose files. No subfolders at root.
 - **Loose file** — a file whose parent is the root area, belonging to no project.
 - **Markdown file** — the non-code file type. Plain text: no highlighting, no formatting, no rendering, no preview. The name describes intent, not behaviour.
-- **Code file** — one of five languages, highlighted and formattable.
+- **Code file** — one of thirteen languages, highlighted, and formattable where a formatter exists.
 - **Version** — an immutable snapshot of one file's content, created by a save.
 - **Snapshot (project save)** — a group of versions, one per changed file in a project.
 - **Dirty buffer** — editor content that differs from what is stored in the database.
@@ -174,15 +174,15 @@ Over-quota saves are refused with a message naming the number of bytes to free a
 
 ## 5. Tree behaviour
 
-- Sidebar lists root-area files, then projects, each expandable, then a Trash entry at the bottom.
+- Sidebar lists root-area files, then projects, each expandable. Trash is a button in the tree toolbar, opening a dialog rather than a row at the bottom.
 - Create folders inside any folder, at any depth. Create files inside any folder or at root.
 - Rename inline (F2), Enter commits, Escape cancels.
 - Delete moves to trash with a confirmation stating the counts.
-- Drag and drop to move files and folders within a project, and files across projects. Project roots are not draggable.
-- Move errors as toasts: name collision, project-into-folder, cycle attempt.
-- Keyboard: arrows navigate, Enter opens, F2 renames, Delete trashes.
+- Drag and drop to move files and folders anywhere in the tree, including across projects. Project roots are not draggable. Dropping a folder in the root area promotes it to a project.
+- Move errors appear in an inline notice above the tree: name collision, project-into-folder, cycle attempt.
+- Keyboard: arrows navigate (Right/Left expand and collapse), Enter opens or toggles, Home/End jump, F2 renames, Delete trashes. Space ticks a row only while select mode is on.
 - Dirty buffers marked with a dot.
-- Expanded state and selected file persist per device in `localStorage`.
+- Expanded state persists per device in `localStorage`; the open file lives in the URL (`?f=`), so a reload restores it.
 
 ### Trash
 
@@ -224,23 +224,27 @@ Every file type, code and Markdown alike.
 | Python | `.py` | Python |
 | Java | `.java` | Java |
 | JavaScript | `.js` | JavaScript |
+| TypeScript | `.ts` | TypeScript |
+| Go | `.go` | Go |
+| Rust | `.rs` | Rust |
+| SQL | `.sql` | SQL |
+| Bash | `.sh` | Bash |
 | HTML / CSS | `.html`, `.css` | HTML/CSS (defaults to `.html`, editable). One entry, two parsers |
 | C++ | `.cpp`, `.h`, `.hpp` | C++ |
+| JSON | `.json` | JSON |
+| YAML | `.yaml`, `.yml` | YAML |
 
 Features: line numbers, active-line highlight, bracket matching and auto-close, auto-indent, folding, search panel, multi-cursor, word autocomplete, tab size toggle, per-file scroll and undo state for the session.
 
 ### Formatting (code only)
 
-Header button and Shift+Alt+F, in a Web Worker via comlink:
+Header button only; there is no keyboard shortcut. Prettier 3 standalone runs in a worker built from a CDN script.
 
 | Language | Formatter |
 |---|---|
-| JavaScript, HTML, CSS | Prettier 3 standalone |
-| Java | prettier-plugin-java |
-| Python | Ruff (WASM) |
-| C++ | clang-format (WASM) |
+| JavaScript, TypeScript, HTML, CSS | Prettier 3 standalone |
 
-Failure toasts and leaves content untouched. Each formatter is its own chunk. Formatting changes the buffer, never the database.
+Every other language hides the button rather than failing. Failure toasts and leaves content untouched. Formatting changes the buffer, never the database.
 
 ### Theme
 
@@ -270,7 +274,7 @@ Next to Save File. Ctrl/Cmd+Shift+S. Disabled for loose files, and when the proj
 4. All in one transaction. A stale revision anywhere aborts everything and names the file.
 5. Clear those dirty flags and drafts.
 
-Dirty buffers in other projects are untouched and reported in a toast.
+Dirty buffers in other projects are untouched; the app does not report them.
 
 ### Versions menu
 
@@ -293,10 +297,10 @@ Permanent, after confirmation. Sibling versions from the same project snapshot r
 - While a buffer is dirty, it is written to IndexedDB about 500 ms after typing stops, keyed by `(userId, fileId)`, with a timestamp and the base revision.
 - Drafts never leave the device. No request is made, nothing reaches Postgres, no version is created.
 - On opening a file with a draft that differs from server content, the draft is restored into the editor automatically. A banner names the time and offers Undo (put the saved version back) and a × that dismisses the notice without discarding the recovered text.
-- On successful save, Undo, or permanent file deletion, the draft is removed.
-- Drafts are namespaced per user and cleared on sign-out when discarding.
-- If the file was deleted on another device, the draft is still offered, with a warning that saving will restore the file.
-- Storage is capped at 5 MB per user in IndexedDB, oldest drafts evicted first.
+- On successful save, Save Project, Undo, or taking the server's copy after a conflict, the draft is removed.
+- Drafts are namespaced per user (`userId:fileId`). They are not cleared on sign-out; sign-out only ends the session, and another account cannot read them because the key includes the user id.
+- If the file was deleted on another device, the draft is still restored, but there is no warning: the save fails with a not-found message.
+- There is no byte cap or eviction. Each save replaces that file's draft, and stale drafts are removed only by the paths above.
 
 ### Guards
 
@@ -327,7 +331,7 @@ Inline at the bottom of the parent's children, name focused.
 ## 10. UI and design
 
 - Impeccable Operate mode: scanability, consistency, native expectations, brand in detail. Settled in `PRODUCT.md` and `DESIGN.md` before code.
-- Fixed sidebar (~280px), editor filling the rest. Toolbar above the editor: file name, dirty state, undo/redo, Save File, Save Project, Versions. The toolbar never scrolls away.
+- Fixed sidebar (300px default, draggable 200-620), editor filling the rest. Toolbar above the editor: file name, dirty state, undo/redo, Save File, Save Project, Versions. The toolbar never scrolls away.
 - Dark only. One accent for selection, focus, and the primary action; everything else greyscale.
 - One sans for UI, one mono for the editor. 28px tree rows, 13px UI text.
 - Instant where it matters: file open, tree expand, typing. No ornamental motion.

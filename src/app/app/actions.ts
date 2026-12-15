@@ -520,6 +520,28 @@ export async function reorderNodes(
   return { ok: true };
 }
 
+/**
+ * Stores the file's live content as a version before it is overwritten.
+ * Returns the new version id, or null when the newest version already holds
+ * this content.
+ */
+export async function snapshotFile(
+  fileId: string,
+  label: string,
+): Promise<{ ok: true; versionId: string | null } | { ok: false; error: string }> {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.rpc("snapshot_file", {
+    p_file_id: fileId,
+    p_label: label,
+  });
+
+  if (error) return { ok: false, error: explain(error.message) };
+  revalidatePath("/app");
+  return { ok: true, versionId: (data as string | null) ?? null };
+}
+
 /** Current server copy of one file, for resolving a save conflict. */
 export async function getFileSnapshot(
   fileId: string,
