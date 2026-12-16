@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { readSettings } from "@/lib/settings";
 import { requestOrigin } from "@/lib/site";
 
 export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };
@@ -879,7 +880,7 @@ export async function updateEditorSettings(settings: unknown): Promise<ActionRes
 
   const { error } = await supabase
     .from("profiles")
-    .update({ settings })
+    .update({ settings: readSettings(settings) })
     .eq("id", user.id);
 
   if (error) return { ok: false, error: explain(error.message) };
@@ -920,6 +921,25 @@ export async function exportAccountData(): Promise<
       2,
     ),
   };
+}
+
+/**
+ * Deletes every folder, file, version and snapshot but keeps the account.
+ * Typed confirmation is re-checked on the server.
+ */
+export async function wipeWorkspace(confirm: string): Promise<ActionResult> {
+  await requireUser();
+  if (confirm.trim().toLowerCase() !== "delete") {
+    return { ok: false, error: "Type delete to confirm." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("wipe_my_workspace");
+  if (error) return { ok: false, error: explain(error.message) };
+
+  revalidatePath("/app");
+  revalidatePath("/settings");
+  return { ok: true };
 }
 
 /**

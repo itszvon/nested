@@ -34,6 +34,7 @@ import {
 } from "@codemirror/autocomplete";
 import {
   HighlightStyle,
+  defaultHighlightStyle,
   bracketMatching,
   foldGutter,
   foldKeymap,
@@ -46,6 +47,7 @@ import { lintGutter, linter, type Diagnostic } from "@codemirror/lint";
 import { StreamLanguage, language, syntaxTree } from "@codemirror/language";
 import { heuristicFindings, jsonFindings, type Finding } from "@/lib/checks";
 import type { EditorSettings } from "@/lib/settings";
+import { isLightTheme } from "@/lib/themes";
 
 // One-dark paints plain strings cyan once the Python grammar tags them as
 // special(string), which reads as "not a string" next to f-strings. Every
@@ -233,7 +235,7 @@ const fStringReplacements = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations },
 );
 
-function makeTheme(fontSize: number) {
+function makeTheme(fontSize: number, light: boolean) {
   return EditorView.theme(
   {
     "&": {
@@ -259,20 +261,24 @@ function makeTheme(fontSize: number) {
     },
     // Higher specificity than the highlight classes, so the prefix, quotes,
     // text and every interpolation hole stay string-green.
-    ".cm-format-string, .cm-format-string *": { color: "#98c379 !important" },
-    ".cm-bracket-1": { color: "#e5c07b" },
-    ".cm-bracket-2": { color: "#56b6c2" },
-    ".cm-bracket-3": { color: "#c678dd" },
-    ".cm-activeLine": { backgroundColor: "rgba(255,255,255,0.025)" },
+    ".cm-format-string, .cm-format-string *": {
+      color: light ? "#2f7d3f !important" : "#98c379 !important",
+    },
+    ".cm-bracket-1": { color: light ? "#9a6700" : "#e5c07b" },
+    ".cm-bracket-2": { color: light ? "#0b6e99" : "#56b6c2" },
+    ".cm-bracket-3": { color: light ? "#8250df" : "#c678dd" },
+    ".cm-activeLine": {
+      backgroundColor: light ? "rgba(0,0,0,0.035)" : "rgba(255,255,255,0.025)",
+    },
     ".cm-activeLineGutter": {
       backgroundColor: "transparent",
       color: "var(--color-ink-dim)",
     },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
-      { backgroundColor: "rgba(168,68,47,0.32)" },
+      { backgroundColor: light ? "rgba(168,68,47,0.18)" : "rgba(168,68,47,0.32)" },
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--color-accent)" },
-    ".cm-searchMatch": { backgroundColor: "rgba(168,68,47,0.28)" },
-    ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "rgba(168,68,47,0.5)" },
+    ".cm-searchMatch": { backgroundColor: "rgba(168,68,47,0.22)" },
+    ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "rgba(168,68,47,0.4)" },
     ".cm-panels": {
       backgroundColor: "var(--color-panel)",
       color: "var(--color-ink)",
@@ -292,7 +298,7 @@ function makeTheme(fontSize: number) {
       color: "var(--color-ink)",
     },
   },
-  { dark: true },
+  { dark: !light },
   );
 }
 
@@ -464,6 +470,7 @@ export function CodeEditor({
     if (!host.current) return;
 
     const isCode = kind === "code";
+    const light = isLightTheme(settings.theme);
 
     const state = EditorState.create({
       doc: initialText,
@@ -471,7 +478,7 @@ export function CodeEditor({
         history({ minDepth: 1000, newGroupDelay: 400 }),
         drawSelection(),
         dropCursor(),
-        highlightActiveLine(),
+        ...(settings.highlightActiveLine ? [highlightActiveLine()] : []),
         highlightSelectionMatches(),
         // Typing aids belong to code. In prose they fight the writer: a bracket
         // inserts its partner, a word opens a completion box, and a newline
@@ -485,15 +492,19 @@ export function CodeEditor({
               closeBrackets(),
               autocompletion(),
             ]
-          : [
-              // CodeMirror turns spellcheck off by default; prose wants it on.
-              EditorView.contentAttributes.of({ spellcheck: "true", autocorrect: "on" }),
-            ]),
-        syntaxHighlighting(oneDarkHighlightStyle),
-        syntaxHighlighting(greenStrings),
+          : settings.spellcheck
+            ? [
+                // CodeMirror turns spellcheck off by default; prose wants it on.
+                EditorView.contentAttributes.of({ spellcheck: "true", autocorrect: "on" }),
+              ]
+            : []),
+        ...(light
+          ? [syntaxHighlighting(defaultHighlightStyle)]
+          : [syntaxHighlighting(oneDarkHighlightStyle), syntaxHighlighting(greenStrings)]),
         fStringReplacements,
-        ...(isCode ? [indentGuides(settings.tabSize), bracketColors] : []),
-        makeTheme(settings.fontSize),
+        ...(isCode && settings.indentGuides ? [indentGuides(settings.tabSize)] : []),
+        ...(isCode && settings.rainbowBrackets ? [bracketColors] : []),
+        makeTheme(settings.fontSize, light),
         EditorState.tabSize.of(settings.tabSize),
         keymap.of([
           // Tab indents, so Escape is the documented way out of the editor: the
@@ -522,7 +533,7 @@ export function CodeEditor({
         ...(isCode
           ? [
               ...(settings.lineNumbers ? [lineNumbers()] : []),
-              highlightActiveLineGutter(),
+              ...(settings.highlightActiveLine ? [highlightActiveLineGutter()] : []),
               foldGutter(),
             ]
           : [EditorView.lineWrapping]),

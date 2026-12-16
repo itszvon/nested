@@ -87,7 +87,7 @@ export function VersionBrowser({ folders, files }: { folders: FolderRow[]; files
                   });
                 }}
                 className={[
-                  "flex w-full items-center gap-2 px-3 py-1 text-left text-[12px] hover:bg-[#111614]",
+                  "flex w-full items-center gap-2 px-3 py-1 text-left text-[12px] hover:bg-[var(--color-hover)]",
                   target?.id === row.id ? "bg-panel text-ink" : "text-ink-dim",
                 ].join(" ")}
                 style={{ paddingLeft: 12 + row.depth * 14 }}
@@ -133,7 +133,7 @@ export function VersionBrowser({ folders, files }: { folders: FolderRow[]; files
               setTarget(menu.target);
               setMenu(null);
             }}
-            className="block w-full px-3 py-1.5 text-left text-[12px] text-ink-dim hover:bg-[#161b18] hover:text-ink"
+            className="block w-full px-3 py-1.5 text-left text-[12px] text-ink-dim hover:bg-[var(--color-raised)] hover:text-ink"
           >
             View saved versions
           </button>

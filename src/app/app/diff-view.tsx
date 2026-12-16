@@ -7,9 +7,9 @@ import { appUrl } from "@/lib/app-url";
 
 const tint: Record<DiffRow["kind"], string> = {
   same: "",
-  add: "bg-[#12261a]",
-  del: "bg-[#2a1414]",
-  change: "bg-[#241d12]",
+  add: "bg-[var(--color-diff-add)]",
+  del: "bg-[var(--color-diff-del)]",
+  change: "bg-[var(--color-diff-change)]",
 };
 
 export function FileDiff({

@@ -151,7 +151,7 @@ export function CommandPalette({ folders, files }: { folders: FolderRow[]; files
                 onClick={() => choose(item)}
                 className={[
                   "flex w-full items-center gap-3 px-4 py-1.5 text-left text-[12px]",
-                  position === active ? "bg-[#141a17] text-ink" : "text-ink-dim",
+                  position === active ? "bg-[var(--color-selected)] text-ink" : "text-ink-dim",
                 ].join(" ")}
               >
                 <span className="truncate">{item.label}</span>

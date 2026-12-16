@@ -4,12 +4,14 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FONT_SIZES, type EditorSettings } from "@/lib/settings";
+import { THEMES } from "@/lib/themes";
 import {
   changeEmail,
   confirmEmailChange,
   confirmUsernameChange,
   deleteAccount,
   exportAccountData,
+  wipeWorkspace,
   pruneVersions,
   requestUsernameChange,
   updateEditorSettings,
@@ -31,6 +33,7 @@ function navFor(isAdmin: boolean): Array<{ group: string; links: Array<[string, 
     {
       group: "Editor",
       links: [
+        ["#theme", "Theme"],
         ["#editor", "Editor"],
         ["#shortcuts", "Shortcuts"],
       ],
@@ -156,6 +159,9 @@ export function SettingsForm({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [exporting, setExporting] = useState(false);
+  const [wipeConfirm, setWipeConfirm] = useState("");
+  const [wiping, setWiping] = useState(false);
+  const [wipeError, setWipeError] = useState<string | null>(null);
 
   const [keepVersions, setKeepVersions] = useState(10);
   const [pruning, setPruning] = useState(false);
@@ -322,6 +328,21 @@ export function SettingsForm({
       return;
     }
     window.location.href = "/home";
+  }
+
+  async function wipeAll() {
+    if (wipeConfirm.trim().toLowerCase() !== "delete") return;
+    setWiping(true);
+    setWipeError(null);
+    const result = await wipeWorkspace(wipeConfirm);
+    setWiping(false);
+    if (!result.ok) {
+      setWipeError(result.error);
+      return;
+    }
+    setWipeConfirm("");
+    router.refresh();
+    router.push("/app");
   }
 
   return (
@@ -663,6 +684,42 @@ export function SettingsForm({
         </div>
       </Section>
 
+      <Section id="theme" title="Theme" hint="Colours for the files view and the editor. Saved to the account.">
+        <div className="grid gap-2 sm:grid-cols-2">
+          {THEMES.map((theme) => {
+            const active = prefs.theme === theme.id;
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => void savePrefs({ ...prefs, theme: theme.id })}
+                className={[
+                  "flex items-center gap-3 border p-3 text-left transition-colors",
+                  active
+                    ? "border-accent bg-accent/10"
+                    : "border-rule hover:border-rule-strong",
+                ].join(" ")}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 overflow-hidden border border-rule-strong"
+                >
+                  <span style={{ backgroundColor: theme.swatch[0] }} className="w-1/2" />
+                  <span style={{ backgroundColor: theme.swatch[2] }} className="w-1/2" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[12px] text-ink">{theme.label}</span>
+                  <span className="block text-[10px] leading-tight text-ink-faint">
+                    {theme.hint}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Section>
+
       <Section id="editor" title="Editor" hint="Applies to every file, on every device.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -703,6 +760,10 @@ export function SettingsForm({
           {[
             { key: "lineNumbers" as const, text: "Line numbers in code files" },
             { key: "wordWrap" as const, text: "Wrap long lines" },
+            { key: "highlightActiveLine" as const, text: "Highlight the current line" },
+            { key: "indentGuides" as const, text: "Indent guides in code files" },
+            { key: "rainbowBrackets" as const, text: "Colour brackets by depth" },
+            { key: "spellcheck" as const, text: "Spellcheck in text files" },
           ].map((option) => (
             <label key={option.key} className="flex items-center gap-3 text-[13px] text-ink-dim">
               <input
@@ -905,10 +966,38 @@ export function SettingsForm({
         </table>
       </Section>
 
-      <Section id="data" title="Your data" hint="Every folder, file and saved version, as JSON.">
+      <Section id="data" title="Your data" hint="Export, or remove what the app stores.">
         <button type="button" onClick={() => void download()} disabled={exporting} className={secondary}>
           {exporting ? "Preparing" : "Export everything"}
         </button>
+
+        <div className="mt-4 border-t border-rule pt-4">
+          <p className="text-[12px] leading-relaxed text-ink-dim">
+            Delete every folder, file, saved version, snapshot and trashed item. Your account,
+            settings and suggestions stay. This cannot be undone.
+          </p>
+          <label className={`${label} mt-3`} htmlFor="confirm-wipe">
+            Type delete to confirm
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id="confirm-wipe"
+              value={wipeConfirm}
+              onChange={(event) => setWipeConfirm(event.target.value)}
+              className={`${field} sm:max-w-xs`}
+              autoComplete="off"
+            />
+            <button
+              type="button"
+              onClick={() => void wipeAll()}
+              disabled={wipeConfirm.trim().toLowerCase() !== "delete" || wiping}
+              className="h-9 border border-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-text)] disabled:opacity-40"
+            >
+              {wiping ? "Deleting" : "Delete all files"}
+            </button>
+          </div>
+          {wipeError ? <p className="text-[11px] text-red-300">{wipeError}</p> : null}
+        </div>
       </Section>
 
       {isAdmin ? (

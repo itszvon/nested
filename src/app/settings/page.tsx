@@ -84,8 +84,10 @@ export default async function SettingsPage() {
     files: fileTotals.sort((a, b) => b.bytes - a.bytes).slice(0, 5),
   };
 
+  const settings = readSettings(row?.settings);
+
   return (
-    <div className="min-h-dvh">
+    <div data-theme={settings.theme} className="min-h-dvh bg-ground text-ink">
       <header className="flex h-12 items-center gap-4 border-b border-rule px-4">
         <Link
           href="/app"
@@ -106,7 +108,7 @@ export default async function SettingsPage() {
             displayName: row?.display_name ?? "",
             avatar: row?.avatar ?? null,
           }}
-          settings={readSettings(row?.settings)}
+          settings={settings}
           isAdmin={isAdmin}
           errors={isAdmin ? (errorRows.data ?? []) : []}
           breakdown={breakdown}

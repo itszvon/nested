@@ -693,7 +693,7 @@ export function WorkspaceTree({
       ) : null}
 
       {selectMode ? (
-        <div className="flex h-8 items-center gap-3 border-b border-rule bg-[#111614] px-3">
+        <div className="flex h-8 items-center gap-3 border-b border-rule bg-[var(--color-hover)] px-3">
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-dim">
             {selection.size === 0 ? "nothing selected" : `${selection.size} selected`}
           </span>
@@ -821,8 +821,8 @@ export function WorkspaceTree({
                 }}
                 className={[
                   "group relative flex h-7 cursor-default items-center gap-1.5 border-b border-rule pr-1.5 text-[13px] select-none",
-                  "hover:bg-[#111614]",
-                  selection.has(row.node.id) ? "bg-[#141a17]" : "",
+                  "hover:bg-[var(--color-hover)]",
+                  selection.has(row.node.id) ? "bg-[var(--color-selected)]" : "",
                   dropTarget?.id === row.node.id && dropTarget.position === "into"
                     ? "outline outline-1 -outline-offset-1 outline-accent"
                     : "",
@@ -940,7 +940,7 @@ export function WorkspaceTree({
                         </MenuItem>
                         <a
                           href={`/api/projects/${row.node.id}/export`}
-                          className="block w-full px-3 py-1.5 text-left text-[12px] text-ink-dim hover:bg-[#161b18] hover:text-ink"
+                          className="block w-full px-3 py-1.5 text-left text-[12px] text-ink-dim hover:bg-[var(--color-raised)] hover:text-ink"
                         >
                           Export as zip
                         </a>
@@ -1168,7 +1168,7 @@ function MenuItem({
       type="button"
       onClick={onClick}
       className={[
-        "block w-full px-3 py-1.5 text-left text-[12px] hover:bg-[#161b18]",
+        "block w-full px-3 py-1.5 text-left text-[12px] hover:bg-[var(--color-raised)]",
         danger ? "text-[var(--color-accent-text)]" : "text-ink-dim hover:text-ink",
       ].join(" ")}
     >

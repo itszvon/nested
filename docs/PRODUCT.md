@@ -135,7 +135,7 @@ useful half of each and drops the ceremony.
 ## Brand Commitments
 
 - Name: Nested.
-- Dark only. No light theme, no theme toggle.
+- Dark by default, with six palettes including one light theme, chosen in Settings and stored on the account.
 - Deliberately plain interface. The user's stated position: the value is
   functionality, not decoration.
 - Further visual constraints may be given as work proceeds; nothing else is

@@ -22,6 +22,15 @@
   --color-accent-text: #d2624a;
   --color-accent-dim: #7a2f20;
 
+  /* Surfaces inside the app that used to be hard-coded, so themes can move
+     them: row hover, multi-selection, menus, and the diff tints. */
+  --color-hover: #111614;
+  --color-selected: #141a17;
+  --color-raised: #161b18;
+  --color-diff-add: #12261a;
+  --color-diff-del: #2a1414;
+  --color-diff-change: #241d12;
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
@@ -48,6 +57,106 @@
 
 html {
   color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- themes */
+/* Applied as data-theme on the app shell, so public pages keep their own
+   palette and one account can differ from another on the same browser. */
+
+[data-theme="slate"] {
+  --color-ground: #0b0f14;
+  --color-panel: #0f151c;
+  --color-rule: #1d2733;
+  --color-rule-strong: #2b3a4a;
+  --color-ink: #e6ecf2;
+  --color-ink-dim: #9aa7b6;
+  --color-ink-faint: #8090a3;
+  --color-accent: #2f6fa8;
+  --color-accent-text: #6aa6dd;
+  --color-accent-dim: #1c4468;
+  --color-hover: #131c26;
+  --color-selected: #17222e;
+  --color-raised: #18222d;
+  --color-diff-add: #122a1e;
+  --color-diff-del: #2b1618;
+  --color-diff-change: #262312;
+}
+
+[data-theme="forest"] {
+  --color-ground: #0a0f0b;
+  --color-panel: #0e1410;
+  --color-rule: #1d2a20;
+  --color-rule-strong: #2b3d2f;
+  --color-ink: #e7ece6;
+  --color-ink-dim: #9aa99b;
+  --color-ink-faint: #7f9083;
+  --color-accent: #3f7f4f;
+  --color-accent-text: #79c58c;
+  --color-accent-dim: #23492c;
+  --color-hover: #122017;
+  --color-selected: #16261b;
+  --color-raised: #17281c;
+  --color-diff-add: #12301c;
+  --color-diff-del: #2a1717;
+  --color-diff-change: #242312;
+}
+
+[data-theme="plum"] {
+  --color-ground: #0d0a12;
+  --color-panel: #120e18;
+  --color-rule: #241c2e;
+  --color-rule-strong: #352a44;
+  --color-ink: #ece7f2;
+  --color-ink-dim: #a99fb5;
+  --color-ink-faint: #8d8299;
+  --color-accent: #7a4fa8;
+  --color-accent-text: #b48ce0;
+  --color-accent-dim: #3f2a57;
+  --color-hover: #181222;
+  --color-selected: #1d1629;
+  --color-raised: #1f172c;
+  --color-diff-add: #17261e;
+  --color-diff-del: #2b1620;
+  --color-diff-change: #272112;
+}
+
+[data-theme="mono"] {
+  --color-ground: #0b0b0b;
+  --color-panel: #101010;
+  --color-rule: #222222;
+  --color-rule-strong: #343434;
+  --color-ink: #ececec;
+  --color-ink-dim: #a0a0a0;
+  --color-ink-faint: #858585;
+  --color-accent: #8a8a8a;
+  --color-accent-text: #c9c9c9;
+  --color-accent-dim: #3a3a3a;
+  --color-hover: #161616;
+  --color-selected: #1a1a1a;
+  --color-raised: #1d1d1d;
+  --color-diff-add: #1b241b;
+  --color-diff-del: #241a1a;
+  --color-diff-change: #22201a;
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --color-ground: #f5f2ea;
+  --color-panel: #fbf9f4;
+  --color-rule: #ded7c9;
+  --color-rule-strong: #c6bdab;
+  --color-ink: #20201d;
+  --color-ink-dim: #57554d;
+  --color-ink-faint: #6f6c62;
+  --color-accent: #a8442f;
+  --color-accent-text: #8f3323;
+  --color-accent-dim: #e6d5ce;
+  --color-hover: #efece3;
+  --color-selected: #e8e2d4;
+  --color-raised: #f2eee5;
+  --color-diff-add: #dcefe1;
+  --color-diff-del: #f4dede;
+  --color-diff-change: #f3ecd4;
 }
 
 body {

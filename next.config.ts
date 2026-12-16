@@ -66,21 +66,12 @@ const nextConfig: NextConfig = {
       // names; everything except the canonical one is sent there. Vercel's
       // production aliases are re-created on every deploy, so this has to live
       // in the app rather than in the domain settings.
+      // Any other *.vercel.app host, including each deployment's random URL.
+      // `has.value` is matched as a regex, so one rule covers aliases and
+      // per-deployment names as they appear.
       {
         source: "/:path*",
-        has: [{ type: "host", value: "nested-app.vercel.app" }],
-        destination: `${canonical}/:path*`,
-        permanent: true,
-      },
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "nested-psi.vercel.app" }],
-        destination: `${canonical}/:path*`,
-        permanent: true,
-      },
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "nested-no-name-yet.vercel.app" }],
+        has: [{ type: "host", value: "(?!nestedforyou\\.vercel\\.app$).*\\.vercel\\.app" }],
         destination: `${canonical}/:path*`,
         permanent: true,
       },

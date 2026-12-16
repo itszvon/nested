@@ -10,7 +10,7 @@ Consequences that are not negotiable:
 
 - No border radius anywhere. `--radius-none` is the only radius.
 - No box shadows. Depth comes from hairlines and value, never from elevation.
-- Dark only. There is no light theme, no toggle, and `color-scheme: dark` is set at the root.
+- Six palettes (five dark, one light) selected per account in Settings. `data-theme` on the app shell overrides the colour tokens and sets `color-scheme: light` for Paper; the root stays dark for the public pages.
 
 ## Colour
 

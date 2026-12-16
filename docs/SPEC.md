@@ -248,7 +248,7 @@ Every other language hides the button rather than failing. Failure toasts and le
 
 ### Theme
 
-Dark only. No light theme, no `prefers-color-scheme` branch. One accent colour, one mono family. Direction set through Impeccable `PRODUCT.md` and `DESIGN.md` before any UI code.
+Six palettes: Ember (default), Slate, Forest, Plum, Mono, and Paper (light). The choice is stored per account in `profiles.settings` and applied as `data-theme` on the app shell, so the public pages keep their own palette. Five are dark; Paper sets `color-scheme: light`. One accent per palette, one mono family. Editor syntax colours follow the theme: one-dark for dark palettes, CodeMirror's default light style for Paper.
 
 ## 7. Saving and version control
 
@@ -332,7 +332,7 @@ Inline at the bottom of the parent's children, name focused.
 
 - Impeccable Operate mode: scanability, consistency, native expectations, brand in detail. Settled in `PRODUCT.md` and `DESIGN.md` before code.
 - Fixed sidebar (300px default, draggable 200-620), editor filling the rest. Toolbar above the editor: file name, dirty state, undo/redo, Save File, Save Project, Versions. The toolbar never scrolls away.
-- Dark only. One accent for selection, focus, and the primary action; everything else greyscale.
+- One accent per palette for selection, focus, and the primary action; everything else is a neutral ramp. The palette is chosen in Settings.
 - One sans for UI, one mono for the editor. 28px tree rows, 13px UI text.
 - Instant where it matters: file open, tree expand, typing. No ornamental motion.
 - Feedback: toasts for background results, inline banners for conflicts and quota, modals only for destructive confirmations, the new-file dialog, and the optional project message.

@@ -180,7 +180,7 @@ function CompareDialog({
                 key={candidate.id}
                 type="button"
                 onClick={() => onPick(candidate.id)}
-                className="block w-full truncate px-2 py-1.5 text-left text-[12px] text-ink-dim hover:bg-[#161b18] hover:text-ink"
+                className="block w-full truncate px-2 py-1.5 text-left text-[12px] text-ink-dim hover:bg-[var(--color-raised)] hover:text-ink"
               >
                 {candidate.name}
               </button>
@@ -889,7 +889,7 @@ export function FilePane({
       ) : null}
 
       {draft ? (
-        <div className="flex items-center gap-3 border-b border-rule bg-[#111614] px-4 py-2 text-[11px] text-ink-dim">
+        <div className="flex items-center gap-3 border-b border-rule bg-[var(--color-hover)] px-4 py-2 text-[11px] text-ink-dim">
           <span className="flex-1">
             Unsaved changes from {timeOf(new Date(draft.savedAt).toISOString())} were restored
             from this browser.
@@ -1094,7 +1094,7 @@ export function FilePane({
                   key={`${issue.from}:${index}`}
                   type="button"
                   onClick={() => jumpToIssue(issue)}
-                  className="flex w-full items-start gap-3 px-3 py-1.5 text-left hover:bg-[#111614]"
+                  className="flex w-full items-start gap-3 px-3 py-1.5 text-left hover:bg-[var(--color-hover)]"
                 >
                   <span
                     aria-hidden="true"

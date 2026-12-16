@@ -552,6 +552,7 @@ export type Database = {
         Returns: string
       }
       welcome_document: { Args: never; Returns: string }
+      wipe_my_workspace: { Args: never; Returns: number }
     }
     Enums: {
       file_kind: "markdown" | "code"
