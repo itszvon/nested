@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { appUrl } from "@/lib/app-url";
 import type { FileRow } from "@/lib/tree";
 
 const KEY = "nested.openTabs";
@@ -12,7 +13,7 @@ type DirtyEvent = CustomEvent<{ id: string; dirty: boolean }>;
 
 /**
  * Open files, in the order they were opened. The URL stays authoritative
- * (?f= primary, ?s= split), so a reload restores exactly what was on screen.
+ * (/app/<id> primary, ?s= split), so a reload restores exactly what was on screen.
  *
  * A tab click opens in the primary pane; clicking the tab that is already in
  * the split pane swaps the two. The split control on a non-active tab puts that
@@ -28,7 +29,6 @@ export function FileTabs({
   splitId: string | null;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
 
   const [tabs, setTabs] = useState<string[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
@@ -91,11 +91,7 @@ export function FileTabs({
   }, []);
 
   function navigate(nextActive: string | null, nextSplit: string | null) {
-    const params = new URLSearchParams();
-    if (nextActive) params.set("f", nextActive);
-    if (nextSplit && nextSplit !== nextActive) params.set("s", nextSplit);
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(appUrl({ file: nextActive, split: nextSplit }), { scroll: false });
   }
 
   function open(id: string) {

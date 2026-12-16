@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { appUrl } from "@/lib/app-url";
 import type { FileRow, FolderRow } from "@/lib/tree";
 
 type Item = {
@@ -45,11 +46,11 @@ export function CommandPalette({ folders, files }: { folders: FolderRow[]; files
         label: file.name,
         detail: file.kind === "code" ? `file · ${file.language ?? "code"}` : "file · markdown",
         run: () => {
-          const params = new URLSearchParams(window.location.search);
-          params.set("f", file.id);
-          params.delete("versions");
-          params.delete("r");
-          router.replace(`/app?${params.toString()}`, { scroll: false });
+          const query = new URLSearchParams(window.location.search);
+          router.replace(
+            appUrl({ file: file.id, split: query.get("s"), diff: query.get("diff") === "1" }),
+            { scroll: false },
+          );
         },
       });
     }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { appUrl } from "@/lib/app-url";
 import {
   buildWorkspace,
   childrenOf,
@@ -241,7 +242,7 @@ export function WorkspaceTree({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealTarget, rows]);
 
-  // A reload restores ?f=, but the file may sit inside collapsed folders.
+  // A reload restores /app/<id>, but the file may sit inside collapsed folders.
   useEffect(() => {
     if (!selectedId) return;
     const node = workspace.index.get(selectedId);
@@ -277,10 +278,14 @@ export function WorkspaceTree({
   function selectFile(id: string) {
     // Keep the split pane; only the primary file changes.
     const params = new URLSearchParams(window.location.search);
-    params.delete("versions");
-    params.delete("r");
-    params.set("f", id);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(
+      appUrl({
+        file: id,
+        split: params.get("s"),
+        diff: params.get("diff") === "1",
+      }),
+      { scroll: false },
+    );
     // Clicking the file that is already open changes no URL, so the pane keeps
     // its instance and the row keeps focus; ask the editor to take it back.
     window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
@@ -945,7 +950,7 @@ export function WorkspaceTree({
                       <MenuItem
                         onClick={() => {
                           setMenu(null);
-                          router.replace(`${pathname}?f=${row.node.id}&versions=1`, {
+                          router.replace(appUrl({ file: row.node.id, versions: true }), {
                             scroll: false,
                           });
                         }}
@@ -1025,7 +1030,7 @@ export function WorkspaceTree({
             if (newFileTarget.id) {
               setExpanded((current) => new Set(current).add(newFileTarget.id!));
             }
-            router.replace(`${pathname}?f=${fileId}`, { scroll: false });
+            router.replace(appUrl({ file: fileId }), { scroll: false });
             router.refresh();
           }}
         />
@@ -1099,7 +1104,9 @@ export function WorkspaceTree({
             // text is stale. Drop them and force the pane to re-read.
             clearBuffers();
             if (selectedId) {
-              router.replace(`${pathname}?f=${selectedId}&r=${Date.now()}`, { scroll: false });
+              router.replace(appUrl({ file: selectedId, reload: Date.now() }), {
+                scroll: false,
+              });
             }
             router.refresh();
           }}

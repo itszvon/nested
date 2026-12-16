@@ -71,7 +71,7 @@ Migrations in `supabase/migrations`, `supabase db reset` locally, seed with two 
 
 1. One query loads folders and file metadata (excluding trashed), client assembles the tree.
 2. Root area, projects, expansion, selection, persisted expand state.
-3. Empty states. Not-found state for unknown `?f=` ids.
+3. Empty states. Not-found state for unknown file ids.
 4. Trash entry visible, empty for now.
 
 **Verify:** 500-folder seed interactive under 100 ms after hydration; 20-deep nesting renders; deep link opens the right file.

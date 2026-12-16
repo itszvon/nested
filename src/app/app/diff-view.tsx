@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_DIFF_ROWS, buildDiffRows, type DiffRow } from "@/lib/diff";
+import { appUrl } from "@/lib/app-url";
 
 const tint: Record<DiffRow["kind"], string> = {
   same: "",
@@ -29,9 +30,7 @@ export function FileDiff({
   const changed = rows.filter((row) => row.kind === "change").length;
 
   function close() {
-    const params = new URLSearchParams(window.location.search);
-    params.delete("diff");
-    router.replace(`/app?${params.toString()}`, { scroll: false });
+    router.replace(appUrl({ file: left.id }), { scroll: false });
   }
 
   return (

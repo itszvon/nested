@@ -155,7 +155,7 @@ Unsorted, cheap to expensive. The first six are the ones I would actually pick.
 | **Inline version scrubber** | Drag through a file's versions in the header, like the landing page demo. Faster than opening the versions dialog. | M |
 | **Cursor and scroll memory** | Reopening a file returns to the last cursor position and scroll offset, stored per file. | S |
 | **Markdown outline** | A panel listing headings from a markdown file, click to jump. No rendering, just structure. | S |
-| **Line deep links** | `/app?f=<id>&line=42` scrolls and highlights; a "copy link" action on the current cursor line. | S |
+| **Line deep links** | `/app/<id>?line=42` scrolls and highlights; a "copy link" action on the current cursor line. | S |
 | **Undo toast** | After a delete, a short "moved to trash · undo" notice. The trash exists, but the moment of regret is not met. | S |
 | **Fold / unfold all** | One action to collapse or expand every folder, or one project. | S |
 | **New file inline** | `Ctrl+Alt+N` creates a file in the focused folder with an inline name input, no dialog. | S |
@@ -206,7 +206,7 @@ Second pass, avoiding anything already shipped or on [ROADMAP.md](ROADMAP.md).
 
 | Idea | What it is | Cost |
 |---|---|---|
-| **Copy internal link** | `nested://`-style link (or `/app?f=…&line=…`) that opens a file at a line. | S |
+| **Copy internal link** | `nested://`-style link (or `/app/<id>?line=…`) that opens a file at a line. | S |
 | **Import from clipboard** | Palette action: "new file from clipboard", language guessed from content. | S |
 | **Download this file** | Single-file download next to export-project. | S |
 | **Selection stats** | Lines, words and characters selected, in the status corner. | S |

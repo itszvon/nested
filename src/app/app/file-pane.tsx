@@ -28,6 +28,7 @@ import {
 import { Modal, NotesDialog, SaveProjectDialog, VersionHistoryDialog } from "./dialogs";
 import { MarkdownToolbar } from "./markdown-toolbar";
 import type { EditorIssue } from "./editor";
+import { appUrl } from "@/lib/app-url";
 
 const CodeEditor = dynamic(() => import("./editor").then((module) => module.CodeEditor), {
   ssr: false,
@@ -359,7 +360,7 @@ export function FilePane({
   async function copyLink() {
     const view = viewRef.current;
     const line = view ? view.state.doc.lineAt(view.state.selection.main.head).number : 1;
-    const url = `${window.location.origin}/app?f=${file.id}&line=${line}`;
+    const url = `${window.location.origin}${appUrl({ file: file.id, line })}`;
 
     try {
       await navigator.clipboard.writeText(url);
@@ -1008,11 +1009,9 @@ export function FilePane({
           onClose={() => setCompareOpen(false)}
           onPick={(id) => {
             setCompareOpen(false);
-            const params = new URLSearchParams(window.location.search);
-            params.set("f", file.id);
-            params.set("s", id);
-            params.set("diff", "1");
-            router.replace(`/app?${params.toString()}`, { scroll: false });
+            router.replace(appUrl({ file: file.id, split: id, diff: true }), {
+              scroll: false,
+            });
           }}
         />
       ) : null}

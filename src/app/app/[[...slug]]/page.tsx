@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getFile } from "@/lib/files";
@@ -8,14 +8,15 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { readSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceRows } from "@/lib/workspace";
-import { signOut } from "./actions";
-import { CommandPalette } from "./command-palette";
-import { FileTabs } from "./tabs";
-import { FileDiff } from "./diff-view";
-import { FilePane } from "./file-pane";
-import { SidebarShell } from "./sidebar-shell";
-import { SidebarToggle } from "./sidebar-toggle";
-import { WorkspaceTree } from "./tree";
+import { appUrl, isFileId } from "@/lib/app-url";
+import { signOut } from "../actions";
+import { CommandPalette } from "../command-palette";
+import { FileTabs } from "../tabs";
+import { FileDiff } from "../diff-view";
+import { FilePane } from "../file-pane";
+import { SidebarShell } from "../sidebar-shell";
+import { SidebarToggle } from "../sidebar-toggle";
+import { WorkspaceTree } from "../tree";
 
 export const metadata: Metadata = {
   title: "Nested",
@@ -26,8 +27,10 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function AppPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ slug?: string[] }>;
   searchParams: Promise<{
     f?: string;
     versions?: string;
@@ -46,8 +49,9 @@ export default async function AppPage({
 
   const supabase = await createClient();
 
-  const [{ folders, files }, params, profile] = await Promise.all([
+  const [{ folders, files }, route, query, profile] = await Promise.all([
     getWorkspaceRows(),
+    params,
     searchParams,
     supabase
       .from("profiles")
@@ -75,9 +79,28 @@ export default async function AppPage({
     return parts;
   }
 
-  const selectedId = params.f ?? null;
-  const splitId = params.s && params.s !== params.f ? params.s : null;
-  const diffMode = params.diff === "1";
+  // Old links used /app?f=<id>. Send them to the canonical path once, keeping
+  // the state around them.
+  if (query.f && !route.slug?.length) {
+    redirect(
+      appUrl({
+        file: query.f,
+        split: query.s,
+        versions: query.versions === "1",
+        diff: query.diff === "1",
+        line: query.line,
+        reload: query.r,
+      }),
+    );
+  }
+
+  const primary = route.slug?.[0];
+  if ((primary && !isFileId(primary)) || (route.slug?.length ?? 0) > 1) notFound();
+
+  const selectedId = primary ?? null;
+  const splitId =
+    query.s && isFileId(query.s) && query.s !== selectedId ? query.s : null;
+  const diffMode = query.diff === "1";
   const [openFile, splitFile] = await Promise.all([
     selectedId ? getFile(selectedId) : Promise.resolve(null),
     splitId ? getFile(splitId) : Promise.resolve(null),
@@ -166,14 +189,14 @@ export default async function AppPage({
           <div className="flex min-h-0 flex-1">
             {openFile ? (
               <FilePane
-                key={`${openFile.id}:${params.r ?? "0"}`}
+                key={`${openFile.id}:${query.r ?? "0"}`}
                 file={openFile}
                 userId={user.id}
                 settings={settings}
-                openVersions={params.versions === "1"}
+                openVersions={query.versions === "1"}
                 path={ancestry(openFile.folder_id)}
                 files={files}
-                initialLine={params.line ? Number(params.line) : undefined}
+                initialLine={query.line ? Number(query.line) : undefined}
               />
             ) : (
               <section className="flex min-w-0 flex-1 items-center justify-center px-6">

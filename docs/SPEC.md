@@ -182,7 +182,7 @@ Over-quota saves are refused with a message naming the number of bytes to free a
 - Move errors appear in an inline notice above the tree: name collision, project-into-folder, cycle attempt.
 - Keyboard: arrows navigate (Right/Left expand and collapse), Enter opens or toggles, Home/End jump, F2 renames, Delete trashes. Space ticks a row only while select mode is on.
 - Dirty buffers marked with a dot.
-- Expanded state persists per device in `localStorage`; the open file lives in the URL (`?f=`), so a reload restores it.
+- Expanded state persists per device in `localStorage`; the open file lives in the URL path (`/app/<fileId>`), so a reload restores it.
 
 ### Trash
 
@@ -317,7 +317,7 @@ Permanent, after confirmation. Sibling versions from the same project snapshot r
 
 - `/login` — Google sign-in, product name, dark background.
 - `/` — redirects to the app; last file restored from the URL, otherwise the empty state.
-- `/app?f=<fileId>` — tree and editor. Open file in the URL so refresh restores the file, not the buffer.
+- `/app/<fileId>` — tree and editor. The open file is a path segment so refresh restores the file, not the buffer; `?s=<id>` adds a split pane, `?versions=1`, `?diff=1`, `?line=<n>` and `?r=<stamp>` are the only query state. `/app` alone shows the empty state, and legacy `/app?f=<id>` links redirect to the path form.
 - Empty states: no projects, no file selected, empty folder, empty trash, over-quota.
 
 ### New file flow
