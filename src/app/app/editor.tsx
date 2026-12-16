@@ -563,9 +563,47 @@ export function CodeEditor({
     view.dom.addEventListener("nested:undo", commandUndo);
     view.dom.addEventListener("nested:redo", commandRedo);
 
+    // Browsers do not always hand focus back to a contenteditable after the
+    // window loses it (alt-tab, another app, a native dialog). Chrome can
+    // leave `document.activeElement` on <body> while the editor still looks
+    // focused, so key events go nowhere until focus() runs again. Track focus
+    // on the editor element itself: a window blur does not blur the element,
+    // but moving to another control does.
+    let wasEditing = false;
+
+    const onEditorFocus = () => {
+      wasEditing = true;
+    };
+
+    // relatedTarget is null when focus goes to the browser chrome rather than
+    // to another control on the page. Only that case should reclaim focus.
+    const onEditorBlur = (event: FocusEvent) => {
+      wasEditing = event.relatedTarget === null;
+    };
+
+    const restoreFocus = () => {
+      if (!wasEditing) return;
+      const now = document.activeElement;
+      if (now && now !== document.body) return;
+      view.focus();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") restoreFocus();
+    };
+
+    view.contentDOM.addEventListener("focus", onEditorFocus);
+    view.contentDOM.addEventListener("blur", onEditorBlur);
+    window.addEventListener("focus", restoreFocus);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const destroy = () => {
       view.dom.removeEventListener("nested:undo", commandUndo);
       view.dom.removeEventListener("nested:redo", commandRedo);
+      view.contentDOM.removeEventListener("focus", onEditorFocus);
+      view.contentDOM.removeEventListener("blur", onEditorBlur);
+      window.removeEventListener("focus", restoreFocus);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       onView(null);
       view.destroy();
     };

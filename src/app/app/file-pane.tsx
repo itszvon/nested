@@ -412,6 +412,19 @@ export function FilePane({
     router.refresh();
   }
 
+  // The tab strip and the tree ask for the caret when the file they open is
+  // already the visible one, which does not remount this pane.
+  useEffect(() => {
+    function onFocusEditor(event: Event) {
+      const id = (event as CustomEvent<string>).detail;
+      if (id !== file.id || !isPrimary) return;
+      viewRef.current?.focus();
+    }
+
+    window.addEventListener("nested:focus-editor", onFocusEditor);
+    return () => window.removeEventListener("nested:focus-editor", onFocusEditor);
+  }, [file.id, isPrimary]);
+
   // Ctrl/Cmd+S saves instead of opening the browser's save dialog.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {

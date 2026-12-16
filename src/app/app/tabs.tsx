@@ -99,11 +99,19 @@ export function FileTabs({
   }
 
   function open(id: string) {
+    // A tab click moves focus to the tab button. When the click targets the
+    // file that is already open the pane does not remount, so nothing would
+    // put the caret back in the document.
+    const focusEditor = () =>
+      window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
+
     if (id === splitId && activeId) {
       navigate(id, activeId);
+      focusEditor();
       return;
     }
     navigate(id, splitId && splitId !== id ? splitId : null);
+    focusEditor();
   }
 
   function close(id: string) {
@@ -129,6 +137,9 @@ export function FileTabs({
     });
 
     navigate(nextActive, nextSplit);
+    if (nextActive) {
+      window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: nextActive }));
+    }
   }
 
   function reopenLast() {
@@ -138,6 +149,7 @@ export function FileTabs({
     setClosed((stack) => stack.slice(0, -1));
     setTabs((current) => (current.includes(id) ? current : [...current, id].slice(-MAX)));
     navigate(id, splitId);
+    window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
   }
 
   // Ctrl/Cmd+Shift+T reopens the last closed tab, in this app rather than the

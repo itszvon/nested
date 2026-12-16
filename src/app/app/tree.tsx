@@ -281,6 +281,9 @@ export function WorkspaceTree({
     params.delete("r");
     params.set("f", id);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    // Clicking the file that is already open changes no URL, so the pane keeps
+    // its instance and the row keeps focus; ask the editor to take it back.
+    window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
   }
 
   /** Pinned rows may sit inside collapsed folders; open the path to them. */
