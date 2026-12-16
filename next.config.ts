@@ -60,7 +60,30 @@ const nextConfig: NextConfig = {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
   async redirects() {
+    const canonical = "https://nestedforyou.vercel.app";
     return [
+      // One site, one origin. The project answers on several *.vercel.app
+      // names; everything except the canonical one is sent there. Vercel's
+      // production aliases are re-created on every deploy, so this has to live
+      // in the app rather than in the domain settings.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "nested-app.vercel.app" }],
+        destination: `${canonical}/:path*`,
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "nested-psi.vercel.app" }],
+        destination: `${canonical}/:path*`,
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "nested-no-name-yet.vercel.app" }],
+        destination: `${canonical}/:path*`,
+        permanent: true,
+      },
       // The desktop app is retired. Old links and search results still point
       // here, so send them to the product page instead of a 404.
       { source: "/download", destination: "/home", permanent: true },
