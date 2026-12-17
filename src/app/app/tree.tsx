@@ -280,6 +280,10 @@ export function WorkspaceTree({
   function selectFile(id: string) {
     // Keep the split pane; only the primary file changes.
     const params = new URLSearchParams(window.location.search);
+    // Leave the editor before it is replaced, so no half-finished input state
+    // follows the next file into the pane.
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest(".cm-editor")) active.blur();
     router.replace(
       appUrl({
         file: id,
@@ -290,7 +294,11 @@ export function WorkspaceTree({
     );
     // Clicking the file that is already open changes no URL, so the pane keeps
     // its instance and the row keeps focus; ask the editor to take it back.
-    window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
+    // The second call covers a pane that mounts after the route settles.
+    const focusEditor = () =>
+      window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
+    focusEditor();
+    window.setTimeout(focusEditor, 250);
   }
 
   /** Pinned rows may sit inside collapsed folders; open the path to them. */

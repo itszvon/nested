@@ -101,10 +101,15 @@ export function CommandPalette({ folders, files }: { folders: FolderRow[]; files
 
   function openFile(id: string, versions = false) {
     const params = new URLSearchParams(window.location.search);
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest(".cm-editor")) active.blur();
     router.replace(
       appUrl({ file: id, split: params.get("s"), versions, diff: params.get("diff") === "1" }),
       { scroll: false },
     );
+    const focusEditor = () =>
+      window.dispatchEvent(new CustomEvent("nested:focus-editor", { detail: id }));
+    window.setTimeout(focusEditor, 250);
   }
 
   const items = useMemo<Item[]>(() => {

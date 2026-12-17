@@ -602,7 +602,12 @@ export function CodeEditor({
     const restoreFocus = () => {
       if (!wasEditing) return;
       const now = document.activeElement;
-      if (now && now !== document.body) return;
+      const mine = now === view.contentDOM;
+      if (!mine && now && now !== document.body) return;
+      // When the editor still owns DOM focus but the window went away and
+      // came back, re-entering is required: Chrome can keep a broken input
+      // state where the caret moves but typed characters are dropped.
+      if (mine) view.contentDOM.blur();
       view.focus();
     };
 

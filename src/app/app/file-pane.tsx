@@ -425,7 +425,13 @@ export function FilePane({
     function onFocusEditor(event: Event) {
       const id = (event as CustomEvent<string>).detail;
       if (id !== file.id || !isPrimary) return;
-      viewRef.current?.focus();
+      const view = viewRef.current;
+      if (!view) return;
+      // focus() is a no-op when the element already claims focus but the
+      // browser's input state is stuck (the "caret moves, typing does not"
+      // case). Leave and re-enter, which is what alt-tabbing does.
+      if (document.activeElement === view.contentDOM) view.contentDOM.blur();
+      view.focus();
     }
 
     window.addEventListener("nested:focus-editor", onFocusEditor);
