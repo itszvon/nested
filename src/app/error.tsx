@@ -45,7 +45,7 @@ export default function ErrorPage({
           <button
             type="button"
             onClick={reset}
-            className="border border-accent bg-accent px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-white"
+            className="border border-accent bg-accent px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-ink)]"
           >
             Try again
           </button>

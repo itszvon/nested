@@ -248,7 +248,7 @@ Every other language hides the button rather than failing. Failure toasts and le
 
 ### Theme
 
-Six palettes: Ember (default), Slate, Forest, Plum, Mono, and Paper (light). The choice is stored per account in `profiles.settings` and applied as `data-theme` on the app shell, so the public pages keep their own palette. Five are dark; Paper sets `color-scheme: light`. One accent per palette. Editor syntax colours follow the theme: one-dark for dark palettes, CodeMirror's default light style for Paper.
+Sixteen palettes: Ember (default), Slate, Forest, Plum, Mono, Neon, Cyber, CRT, Ice, Crimson, Vapor, Contrast, plus the light themes Paper, Sepia, Mint and Sky. The choice is stored per account in `profiles.settings` and applied as `data-theme` on the app shell, so the public pages keep their own palette. Twelve are dark; the four light ones set `color-scheme: light`. One accent per palette, with a matching `accent-ink` for text on solid accent fills. Editor syntax colours follow the theme: one-dark for dark palettes, CodeMirror's default light style for Paper.
 
 The editor font is a setting (Geist Mono, JetBrains Mono, system monospace), as is the spellcheck language (`lang` on the editable content; the browser supplies the dictionary), font size, tab size, wrapping, line numbers, active-line highlight, indent guides, rainbow brackets and spellcheck on/off.
 

@@ -135,7 +135,7 @@ useful half of each and drops the ceremony.
 ## Brand Commitments
 
 - Name: Nested.
-- Dark by default, with six palettes including one light theme, chosen in Settings and stored on the account.
+- Dark by default, with sixteen palettes — twelve dark (including Neon, Cyber, CRT, Crimson and Contrast) and four light (Paper, Sepia, Mint, Sky) — chosen in Settings and stored on the account.
 - Deliberately plain interface. The user's stated position: the value is
   functionality, not decoration.
 - Further visual constraints may be given as work proceeds; nothing else is

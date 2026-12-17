@@ -154,7 +154,7 @@ export function SuggestionForm({ suggestions }: { suggestions: SuggestionRow[] }
           <button
             type="submit"
             disabled={busy}
-            className="h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white disabled:opacity-40"
+            className="h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-ink)] disabled:opacity-40"
           >
             {busy ? "Sending…" : "Send suggestion"}
           </button>

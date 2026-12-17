@@ -166,7 +166,7 @@ function SuggestionCard({ item }: { item: AdminSuggestion }) {
           type="button"
           onClick={() => save()}
           disabled={busy}
-          className="h-7 border border-accent bg-accent px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white disabled:opacity-40"
+          className="h-7 border border-accent bg-accent px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--color-accent-ink)] disabled:opacity-40"
         >
           {busy ? "saving" : saved ? "saved" : "save"}
         </button>
@@ -270,7 +270,7 @@ export function AdminPanel({
               onClick={() => setFilter(value)}
               className={`h-7 border px-2.5 font-mono text-[9px] uppercase tracking-[0.1em] ${
                 filter === value
-                  ? "border-accent bg-accent text-white"
+                  ? "border-accent bg-accent text-[var(--color-accent-ink)]"
                   : "border-rule text-ink-faint hover:border-rule-strong hover:text-ink"
               }`}
             >

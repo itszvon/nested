@@ -100,7 +100,7 @@ const label = "block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-f
 const secondary =
   "h-8 border border-rule px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-dim hover:border-rule-strong hover:text-ink disabled:opacity-40";
 const primary =
-  "h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white disabled:opacity-40";
+  "h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-ink)] disabled:opacity-40";
 
 export function SettingsForm({
   profile,
@@ -694,7 +694,7 @@ export function SettingsForm({
       </Section>
 
       <Section id="theme" title="Theme" hint="Colours for the files view and the editor. Saved to the account.">
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {THEMES.map((theme) => {
             const active = prefs.theme === theme.id;
             return (

@@ -27,7 +27,6 @@ import {
   ImportFileDialog,
   NewFileDialog,
   NewFolderDialog,
-  NotesDialog,
   ProjectHistoryDialog,
   TrashDialog,
 } from "./dialogs";
@@ -133,11 +132,6 @@ export function WorkspaceTree({
   const [bulkConfirm, setBulkConfirm] = useState(false);
   const [projectHistory, setProjectHistory] = useState<{ id: string; name: string } | null>(null);
   const [trashOpen, setTrashOpen] = useState(false);
-  const [notesTarget, setNotesTarget] = useState<{
-    kind: "folder" | "file";
-    id: string;
-    name: string;
-  } | null>(null);
   const [pinMenu, setPinMenu] = useState<{
     x: number;
     y: number;
@@ -980,18 +974,6 @@ export function WorkspaceTree({
                     <MenuItem
                       onClick={() => {
                         setMenu(null);
-                        setNotesTarget({
-                          kind: row.node.type,
-                          id: row.node.id,
-                          name: row.node.name,
-                        });
-                      }}
-                    >
-                      Notes
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setMenu(null);
                         void handleDuplicate(row.node);
                       }}
                     >
@@ -1109,15 +1091,6 @@ export function WorkspaceTree({
             Reveal
           </MenuItem>
         </div>
-      ) : null}
-
-      {notesTarget ? (
-        <NotesDialog
-          kind={notesTarget.kind}
-          id={notesTarget.id}
-          name={notesTarget.name}
-          onClose={() => setNotesTarget(null)}
-        />
       ) : null}
 
       {trashOpen ? (

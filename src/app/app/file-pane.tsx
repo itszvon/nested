@@ -25,7 +25,7 @@ import {
   snapshotFile,
   type SaveProjectItem,
 } from "./actions";
-import { Modal, NotesDialog, SaveProjectDialog, VersionHistoryDialog } from "./dialogs";
+import { Modal, SaveProjectDialog, VersionHistoryDialog } from "./dialogs";
 import { MarkdownToolbar } from "./markdown-toolbar";
 import type { EditorIssue } from "./editor";
 import { appUrl } from "@/lib/app-url";
@@ -223,7 +223,6 @@ export function FilePane({
   const [formatting, setFormatting] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [gotoOpen, setGotoOpen] = useState(false);
   const [gotoValue, setGotoValue] = useState("");
@@ -836,18 +835,9 @@ export function FilePane({
 
           <button
             type="button"
-            onClick={() => setNotesOpen(true)}
-            title="Notes for this file"
-            className="h-7 border border-transparent px-2 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint hover:border-rule hover:text-ink"
-          >
-            notes
-          </button>
-
-          <button
-            type="button"
             onClick={requestSave}
             disabled={!dirty || saving}
-            className="ml-2 h-7 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white disabled:cursor-default disabled:border-rule disabled:bg-transparent disabled:text-ink-faint"
+            className="ml-2 h-7 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-ink)] disabled:cursor-default disabled:border-rule disabled:bg-transparent disabled:text-ink-faint"
           >
             {saving ? "Saving" : "Save File"}
           </button>
@@ -966,7 +956,7 @@ export function FilePane({
                   setGotoOpen(false);
                   jumpToLine(Number(gotoValue) || 1);
                 }}
-                className="h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white"
+                className="h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-ink)]"
               >
                 Go
               </button>
@@ -1012,7 +1002,7 @@ export function FilePane({
                   setSaveDialog(false);
                   void save(versionName);
                 }}
-                className="h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white"
+                className="h-8 border border-accent bg-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-ink)]"
               >
                 Save File
               </button>
@@ -1032,15 +1022,6 @@ export function FilePane({
               scroll: false,
             });
           }}
-        />
-      ) : null}
-
-      {notesOpen ? (
-        <NotesDialog
-          kind="file"
-          id={file.id}
-          name={file.name}
-          onClose={() => setNotesOpen(false)}
         />
       ) : null}
 

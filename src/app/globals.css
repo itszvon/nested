@@ -21,6 +21,8 @@
   /* Accent used as text on dark: 5.05:1 on panel, 5.22:1 on ground. */
   --color-accent-text: #d2624a;
   --color-accent-dim: #7a2f20;
+  /* Text on a solid accent fill (primary buttons). */
+  --color-accent-ink: #ffffff;
 
   /* Surfaces inside the app that used to be hard-coded, so themes can move
      them: row hover, multi-selection, menus, and the diff tints. */
@@ -162,6 +164,206 @@ html[data-focus="1"] [data-focus-hide] {
   --color-diff-add: #dcefe1;
   --color-diff-del: #f4dede;
   --color-diff-change: #f3ecd4;
+}
+
+[data-theme="neon"] {
+  --color-accent-ink: #0a0a0a;
+  --color-ground: #000000;
+  --color-panel: #070a07;
+  --color-rule: #1b2a1b;
+  --color-rule-strong: #2b422b;
+  --color-ink: #e8ffe8;
+  --color-ink-dim: #9fd39f;
+  --color-ink-faint: #7fae7f;
+  --color-accent: #39ff14;
+  --color-accent-text: #7dff5c;
+  --color-accent-dim: #145c08;
+  --color-hover: #0a140a;
+  --color-selected: #0e1c0e;
+  --color-raised: #101f10;
+  --color-diff-add: #0b2a0b;
+  --color-diff-del: #2a0b0b;
+  --color-diff-change: #262608;
+}
+
+[data-theme="cyber"] {
+  --color-accent-ink: #0a0a0a;
+  --color-ground: #05040a;
+  --color-panel: #0b0713;
+  --color-rule: #241436;
+  --color-rule-strong: #3a2054;
+  --color-ink: #eef2ff;
+  --color-ink-dim: #b3a8d6;
+  --color-ink-faint: #8f84b3;
+  --color-accent: #ff2d95;
+  --color-accent-text: #59e3ff;
+  --color-accent-dim: #55102f;
+  --color-hover: #140c1f;
+  --color-selected: #1a1029;
+  --color-raised: #1c1230;
+  --color-diff-add: #0e2a2a;
+  --color-diff-del: #2a0a1c;
+  --color-diff-change: #2a2410;
+}
+
+[data-theme="crt"] {
+  --color-accent-ink: #1a1200;
+  --color-ground: #0a0700;
+  --color-panel: #120d00;
+  --color-rule: #3a2a00;
+  --color-rule-strong: #5a4100;
+  --color-ink: #ffd28a;
+  --color-ink-dim: #d9a754;
+  --color-ink-faint: #b88a3e;
+  --color-accent: #ff9900;
+  --color-accent-text: #ffbe4d;
+  --color-accent-dim: #4d2e00;
+  --color-hover: #1a1200;
+  --color-selected: #221800;
+  --color-raised: #241a00;
+  --color-diff-add: #142a0c;
+  --color-diff-del: #2a0f00;
+  --color-diff-change: #2a2200;
+}
+
+[data-theme="ice"] {
+  --color-accent-ink: #04101c;
+  --color-ground: #04101c;
+  --color-panel: #071a2b;
+  --color-rule: #12324d;
+  --color-rule-strong: #1d4b70;
+  --color-ink: #e2f3ff;
+  --color-ink-dim: #9cc4e0;
+  --color-ink-faint: #7ba6c2;
+  --color-accent: #2e9bff;
+  --color-accent-text: #7cc4ff;
+  --color-accent-dim: #0c3b63;
+  --color-hover: #0a2136;
+  --color-selected: #0d2b45;
+  --color-raised: #0f2f4a;
+  --color-diff-add: #0d2f22;
+  --color-diff-del: #2c1520;
+  --color-diff-change: #2c2a12;
+}
+
+[data-theme="crimson"] {
+  --color-ground: #0c0404;
+  --color-panel: #140707;
+  --color-rule: #331414;
+  --color-rule-strong: #4d1f1f;
+  --color-ink: #f7e9e9;
+  --color-ink-dim: #d1a3a3;
+  --color-ink-faint: #b08383;
+  --color-accent: #e11d2f;
+  --color-accent-text: #ff6b6b;
+  --color-accent-dim: #5c0d14;
+  --color-hover: #1c0a0a;
+  --color-selected: #240c0c;
+  --color-raised: #280e0e;
+  --color-diff-add: #0e2a14;
+  --color-diff-del: #2e0d0d;
+  --color-diff-change: #2a220c;
+}
+
+[data-theme="vapor"] {
+  --color-accent-ink: #12061f;
+  --color-ground: #0b0718;
+  --color-panel: #120d24;
+  --color-rule: #2a2145;
+  --color-rule-strong: #3f3266;
+  --color-ink: #f0e9ff;
+  --color-ink-dim: #bcacd9;
+  --color-ink-faint: #9a8cba;
+  --color-accent: #a855f7;
+  --color-accent-text: #e879f9;
+  --color-accent-dim: #4a2370;
+  --color-hover: #170f2c;
+  --color-selected: #1d1337;
+  --color-raised: #221640;
+  --color-diff-add: #10281f;
+  --color-diff-del: #2a1426;
+  --color-diff-change: #28200f;
+}
+
+[data-theme="contrast"] {
+  --color-accent-ink: #000000;
+  --color-ground: #000000;
+  --color-panel: #0a0a0a;
+  --color-rule: #333333;
+  --color-rule-strong: #555555;
+  --color-ink: #ffffff;
+  --color-ink-dim: #cfcfcf;
+  --color-ink-faint: #a6a6a6;
+  --color-accent: #ffd400;
+  --color-accent-text: #ffe45c;
+  --color-accent-dim: #4d3f00;
+  --color-hover: #151515;
+  --color-selected: #1c1c1c;
+  --color-raised: #202020;
+  --color-diff-add: #0f2a0f;
+  --color-diff-del: #2a0f0f;
+  --color-diff-change: #2a2400;
+}
+
+[data-theme="sepia"] {
+  color-scheme: light;
+  --color-ground: #f2e8d5;
+  --color-panel: #faf3e3;
+  --color-rule: #ddcfb4;
+  --color-rule-strong: #c4b393;
+  --color-ink: #3a2f21;
+  --color-ink-dim: #6b5b45;
+  --color-ink-faint: #85745b;
+  --color-accent: #a0522d;
+  --color-accent-text: #8a4423;
+  --color-accent-dim: #e6d3bf;
+  --color-hover: #ece0c9;
+  --color-selected: #e4d5bb;
+  --color-raised: #f7efdd;
+  --color-diff-add: #d9ecd6;
+  --color-diff-del: #f3d9d3;
+  --color-diff-change: #f1e6c8;
+}
+
+[data-theme="mint"] {
+  color-scheme: light;
+  --color-accent-ink: #04220f;
+  --color-ground: #eef7f1;
+  --color-panel: #f7fcf8;
+  --color-rule: #cfe3d5;
+  --color-rule-strong: #b0cdb9;
+  --color-ink: #14251a;
+  --color-ink-dim: #3f5c49;
+  --color-ink-faint: #5d7a67;
+  --color-accent: #0f9d58;
+  --color-accent-text: #0a7a43;
+  --color-accent-dim: #d3ecdd;
+  --color-hover: #e3f1e8;
+  --color-selected: #d8ebdf;
+  --color-raised: #f2faf5;
+  --color-diff-add: #d6efd8;
+  --color-diff-del: #f4dada;
+  --color-diff-change: #f2eccd;
+}
+
+[data-theme="sky"] {
+  color-scheme: light;
+  --color-ground: #eef4fb;
+  --color-panel: #f8fbff;
+  --color-rule: #cfddec;
+  --color-rule-strong: #b0c6dd;
+  --color-ink: #122031;
+  --color-ink-dim: #3e566d;
+  --color-ink-faint: #5d748a;
+  --color-accent: #1f6feb;
+  --color-accent-text: #1554b8;
+  --color-accent-dim: #d3e3f7;
+  --color-hover: #e3edf8;
+  --color-selected: #d8e6f5;
+  --color-raised: #f2f8fe;
+  --color-diff-add: #d6ecd9;
+  --color-diff-del: #f4dcdc;
+  --color-diff-change: #f1ead0;
 }
 
 body {
