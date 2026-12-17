@@ -29,6 +29,7 @@ import { Modal, NotesDialog, SaveProjectDialog, VersionHistoryDialog } from "./d
 import { MarkdownToolbar } from "./markdown-toolbar";
 import type { EditorIssue } from "./editor";
 import { appUrl } from "@/lib/app-url";
+import { pushRecentFile } from "@/lib/recents";
 
 const CodeEditor = dynamic(() => import("./editor").then((module) => module.CodeEditor), {
   ssr: false,
@@ -254,6 +255,11 @@ export function FilePane({
   const viewRef = useRef<EditorView | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textRef = useRef(text);
+
+  // Remember this file for the palette's "Recent" list.
+  useEffect(() => {
+    pushRecentFile(file.id);
+  }, [file.id]);
 
   useEffect(() => {
     textRef.current = text;
@@ -670,6 +676,13 @@ export function FilePane({
         >
           download
         </a>
+        <a
+          href={`/api/files/${file.id}/download?as=md`}
+          title="Download as Markdown (code is wrapped in a fenced block)"
+          className="border border-rule px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint hover:border-rule-strong hover:text-ink"
+        >
+          md
+        </a>
       </FileBreadcrumb>
 
       <div className="flex h-11 shrink-0 items-center gap-3 overflow-hidden border-b border-rule px-4">
@@ -1037,6 +1050,7 @@ export function FilePane({
         <VersionHistoryDialog
           fileId={file.id}
           fileName={file.name}
+          currentContent={savedText}
           onClose={() => setVersionsOpen(false)}
           onRestore={(content) => {
             const view = viewRef.current;

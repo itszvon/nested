@@ -59,6 +59,11 @@ html {
   color-scheme: dark;
 }
 
+/* Focus mode: the sidebar and most of the header step out of the way. */
+html[data-focus="1"] [data-focus-hide] {
+  display: none !important;
+}
+
 /* ---------------------------------------------------------------- themes */
 /* Applied as data-theme on the app shell, so public pages keep their own
    palette and one account can differ from another on the same browser. */

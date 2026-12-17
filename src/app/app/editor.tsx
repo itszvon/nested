@@ -245,7 +245,8 @@ function makeTheme(fontSize: number, light: boolean) {
       fontSize: `${fontSize}px`,
     },
     ".cm-scroller": {
-      fontFamily: "var(--font-mono)",
+      fontFamily: "var(--editor-font, var(--font-mono))",
+
       lineHeight: "1.65",
       overflow: "auto",
     },
@@ -495,7 +496,13 @@ export function CodeEditor({
           : settings.spellcheck
             ? [
                 // CodeMirror turns spellcheck off by default; prose wants it on.
-                EditorView.contentAttributes.of({ spellcheck: "true", autocorrect: "on" }),
+                EditorView.contentAttributes.of({
+                  spellcheck: "true",
+                  autocorrect: "on",
+                  ...(settings.spellLanguage !== "auto"
+                    ? { lang: settings.spellLanguage }
+                    : {}),
+                }),
               ]
             : []),
         ...(light

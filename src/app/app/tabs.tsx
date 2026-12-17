@@ -7,6 +7,7 @@ import type { FileRow } from "@/lib/tree";
 
 const KEY = "nested.openTabs";
 const CLOSED_KEY = "nested.closedTabs";
+const PINNED_KEY = "nested.pinnedTabs";
 const MAX = 20;
 
 type DirtyEvent = CustomEvent<{ id: string; dirty: boolean }>;
@@ -32,6 +33,7 @@ export function FileTabs({
 
   const [tabs, setTabs] = useState<string[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
+  const [pinned, setPinned] = useState<string[]>([]);
   const closedRef = useRef<string[]>([]);
 
   useEffect(() => {
@@ -49,6 +51,9 @@ export function FileTabs({
       const recent = localStorage.getItem(CLOSED_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (recent) setClosed((JSON.parse(recent) as string[]).slice(-20));
+      const pins = localStorage.getItem(PINNED_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (pins) setPinned(JSON.parse(pins) as string[]);
     } catch {
       /* corrupt storage is not worth failing over */
     }
@@ -61,10 +66,17 @@ export function FileTabs({
     try {
       localStorage.setItem(KEY, JSON.stringify(tabs));
       localStorage.setItem(CLOSED_KEY, JSON.stringify(closed));
+      localStorage.setItem(PINNED_KEY, JSON.stringify(pinned));
     } catch {
       /* ignore quota errors */
     }
-  }, [tabs, closed, hydrated]);
+  }, [tabs, closed, pinned, hydrated]);
+
+  function togglePin(id: string) {
+    setPinned((current) =>
+      current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id],
+    );
+  }
 
   // Opening a file by any route (tree, palette, a link) adds it to the strip.
   useEffect(() => {
@@ -125,6 +137,7 @@ export function FileTabs({
     if (nextSplit === nextActive) nextSplit = null;
 
     setClosed((stack) => [...stack, id].slice(-20));
+    setPinned((current) => current.filter((entry) => entry !== id));
 
     setDirty((current) => {
       const next = new Set(current);
@@ -181,9 +194,12 @@ export function FileTabs({
       aria-label="Open files"
       className="flex h-8 shrink-0 items-stretch overflow-x-auto border-b border-rule bg-ground/40"
     >
-      {tabs.map((id) => {
+      {[...tabs]
+        .sort((a, b) => Number(pinned.includes(b)) - Number(pinned.includes(a)))
+        .map((id) => {
         const active = id === activeId;
         const split = id === splitId;
+        const isPinned = pinned.includes(id);
 
         return (
           <div
@@ -211,6 +227,19 @@ export function FileTabs({
                 </span>
               ) : null}
               <span className="truncate">{nameOf(id)}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => togglePin(id)}
+              aria-pressed={isPinned}
+              title={isPinned ? `Unpin ${nameOf(id)}` : `Pin ${nameOf(id)} first`}
+              className={[
+                "shrink-0 px-1 font-mono text-[9px] uppercase tracking-[0.08em] hover:text-ink",
+                isPinned ? "text-[var(--color-accent-text)]" : "text-ink-faint opacity-0 group-hover:opacity-100",
+              ].join(" ")}
+            >
+              pin
             </button>
 
             {!active ? (

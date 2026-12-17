@@ -24,6 +24,7 @@ import { languageLabel as languageLabelOf } from "@/lib/languages";
 import { clearBuffers } from "@/lib/buffers";
 import {
   ConfirmDialog,
+  ImportFileDialog,
   NewFileDialog,
   NewFolderDialog,
   NotesDialog,
@@ -120,6 +121,7 @@ export function WorkspaceTree({
   const [trashTarget, setTrashTarget] = useState<TreeNode | null>(null);
   const [newFileTarget, setNewFileTarget] = useState<{ id: string | null; name: string } | null>(null);
   const [newFolderTarget, setNewFolderTarget] = useState<{ id: string | null; name: string } | null>(null);
+  const [importTarget, setImportTarget] = useState<{ id: string | null; name: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   // Enter commits, which unmounts the input and fires blur too.
   const committing = useRef(false);
@@ -648,6 +650,15 @@ export function WorkspaceTree({
         </button>
         <button
           type="button"
+          onClick={() =>
+            setImportTarget({ id: targetFolder?.id ?? null, name: targetFolder?.name ?? "root" })
+          }
+          className="h-6 px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-dim hover:text-ink"
+        >
+          + Import
+        </button>
+        <button
+          type="button"
           onClick={() => setTrashOpen(true)}
           className="ml-auto h-6 px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint hover:text-[var(--color-accent-text)]"
         >
@@ -1031,6 +1042,20 @@ export function WorkspaceTree({
               setExpanded((current) => new Set(current).add(newFileTarget.id!));
             }
             router.replace(appUrl({ file: fileId }), { scroll: false });
+            router.refresh();
+          }}
+        />
+      ) : null}
+
+      {importTarget ? (
+        <ImportFileDialog
+          folderId={importTarget.id}
+          folderName={importTarget.name}
+          onClose={() => setImportTarget(null)}
+          onImported={() => {
+            if (importTarget.id) {
+              setExpanded((current) => new Set(current).add(importTarget.id!));
+            }
             router.refresh();
           }}
         />

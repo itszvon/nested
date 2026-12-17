@@ -526,6 +526,17 @@ export type Database = {
           version_id: string
         }[]
       }
+      search_workspace: {
+        Args: { p_query: string; p_limit?: number }
+        Returns: {
+          kind: string
+          id: string
+          file_id: string
+          name: string
+          snippet: string
+          at: string
+        }[]
+      }
       snapshot_file: {
         Args: { p_file_id: string; p_label?: string }
         Returns: string

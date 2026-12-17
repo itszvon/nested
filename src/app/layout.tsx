@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -11,6 +11,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 const description = "Notes and code, in folders inside folders.";
@@ -48,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${jetbrainsMono.variable} h-full antialiased dark`}
     >
       <body
         suppressHydrationWarning
@@ -60,7 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(/^\\/(app|settings)(\\/|$)/.test(location.pathname)){var t=localStorage.getItem('nested.theme');if(t)document.documentElement.dataset.theme=t}}catch(e){}",
+              "try{if(/^\\/(app|settings)(\\/|$)/.test(location.pathname)){var t=localStorage.getItem('nested.theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('nested.focus')==='1')document.documentElement.dataset.focus='1'}}catch(e){}",
           }}
         />
         {children}

@@ -248,7 +248,9 @@ Every other language hides the button rather than failing. Failure toasts and le
 
 ### Theme
 
-Six palettes: Ember (default), Slate, Forest, Plum, Mono, and Paper (light). The choice is stored per account in `profiles.settings` and applied as `data-theme` on the app shell, so the public pages keep their own palette. Five are dark; Paper sets `color-scheme: light`. One accent per palette, one mono family. Editor syntax colours follow the theme: one-dark for dark palettes, CodeMirror's default light style for Paper.
+Six palettes: Ember (default), Slate, Forest, Plum, Mono, and Paper (light). The choice is stored per account in `profiles.settings` and applied as `data-theme` on the app shell, so the public pages keep their own palette. Five are dark; Paper sets `color-scheme: light`. One accent per palette. Editor syntax colours follow the theme: one-dark for dark palettes, CodeMirror's default light style for Paper.
+
+The editor font is a setting (Geist Mono, JetBrains Mono, system monospace), as is the spellcheck language (`lang` on the editable content; the browser supplies the dictionary), font size, tab size, wrapping, line numbers, active-line highlight, indent guides, rainbow brackets and spellcheck on/off.
 
 ## 7. Saving and version control
 
@@ -318,6 +320,10 @@ Permanent, after confirmation. Sibling versions from the same project snapshot r
 - `/login` — Google sign-in, product name, dark background.
 - `/` — redirects to the app; last file restored from the URL, otherwise the empty state.
 - `/app/<fileId>` — tree and editor. The open file is a path segment so refresh restores the file, not the buffer; `?s=<id>` adds a split pane, `?versions=1`, `?diff=1`, `?line=<n>` and `?r=<stamp>` are the only query state. `/app` alone shows the empty state, and legacy `/app?f=<id>` links redirect to the path form.
+- `/settings/shortcuts` — every keyboard binding, grouped, with the command and where it applies.
+- Focus mode (`Ctrl/Cmd+Shift+F`) hides the sidebar and the header controls, leaving the editor full width; the choice is remembered per device.
+- The command palette (`Ctrl/Cmd+K`) filters file and folder names locally and, from two characters, searches names, contents and version history through Postgres full-text search. Recently opened files sit at the top; a version hit opens that file's history.
+- Import (`+ Import` in the tree toolbar) reads one or more text files and creates them from their extension; `.txt` and unknown types become Markdown. Export has two forms per file: the original download, and `md`, which writes a `.md` file and wraps code in a fenced block.
 - Empty states: no projects, no file selected, empty folder, empty trash, over-quota.
 
 ### New file flow

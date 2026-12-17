@@ -5,11 +5,12 @@ import { connection } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getFile } from "@/lib/files";
 import { getCurrentUser } from "@/lib/supabase/server";
-import { readSettings } from "@/lib/settings";
+import { fontStack, readSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceRows } from "@/lib/workspace";
 import { appUrl, isFileId } from "@/lib/app-url";
 import { ThemeSync } from "@/app/theme-sync";
+import { FocusToggle } from "../focus-toggle";
 import { signOut } from "../actions";
 import { CommandPalette } from "../command-palette";
 import { FileTabs } from "../tabs";
@@ -110,6 +111,7 @@ export default async function AppPage({
   return (
     <div
       data-theme={settings.theme}
+      style={{ "--editor-font": fontStack(settings.fontFamily) } as React.CSSProperties}
       className="flex h-dvh flex-col bg-ground text-ink"
     >
       <ThemeSync theme={settings.theme} />
@@ -117,13 +119,23 @@ export default async function AppPage({
         <Link
           href="/home"
           aria-label="Nested home"
+          data-focus-hide
           className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink hover:text-[var(--color-accent-text)]"
         >
           Nested
         </Link>
-        <SidebarToggle />
+        <span data-focus-hide>
+          <SidebarToggle />
+        </span>
 
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-4" data-focus-hide>
+          <Link
+            href="/settings/shortcuts"
+            title="Keyboard shortcuts"
+            className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint hover:text-ink"
+          >
+            keys
+          </Link>
           <Link
             href="/settings/suggestions"
             title="Send a suggestion"
@@ -175,6 +187,10 @@ export default async function AppPage({
               Sign out
             </button>
           </form>
+        </div>
+
+        <div className="ml-auto md:ml-0">
+          <FocusToggle />
         </div>
       </header>
 

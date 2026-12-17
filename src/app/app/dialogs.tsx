@@ -8,11 +8,13 @@ import {
   deleteForever,
   emptyTrash,
   getTrashFile,
+  getVersionContent,
   listSnapshots,
   listTrash,
   listVersions,
   readNotes,
   restoreFromTrash,
+  saveFile,
   saveNotes,
   type TrashItem,
   restoreProjectSnapshot,
@@ -21,6 +23,8 @@ import {
   type SnapshotSummary,
   type VersionSummary,
 } from "./actions";
+import { buildDiffRows, type DiffRow } from "@/lib/diff";
+import { describeImport } from "@/lib/import";
 
 const LANGUAGES = [
   { id: "python", label: "Python", ext: "py", status: "runs" },
@@ -915,11 +919,14 @@ function stampDate(iso: string) {
 export function VersionHistoryDialog({
   fileId,
   fileName,
+  currentContent,
   onClose,
   onRestore,
 }: {
   fileId: string;
   fileName: string;
+  /** The saved text, for diffing a version against what is live now. */
+  currentContent: string;
   onClose: () => void;
   onRestore: (content: string) => void;
 }) {
@@ -928,6 +935,12 @@ export function VersionHistoryDialog({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [hideAuto, setHideAuto] = useState(false);
+  const [diff, setDiff] = useState<{
+    rows: DiffRow[];
+    at: string;
+    truncated: boolean;
+  } | null>(null);
+  const [diffBusy, setDiffBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const result = await listVersions(fileId);
@@ -966,6 +979,19 @@ export function VersionHistoryDialog({
     await load();
   }
 
+  async function showDiff(version: VersionSummary) {
+    setDiffBusy(version.id);
+    const result = await getVersionContent(version.id);
+    setDiffBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    // Left is the old version, right is the file as saved now.
+    const built = buildDiffRows(result.content, currentContent);
+    setDiff({ rows: built.rows, at: result.at, truncated: built.truncated });
+  }
+
   async function remove(id: string) {
     setBusyId(id);
     const result = await deleteVersion(id);
@@ -979,6 +1005,78 @@ export function VersionHistoryDialog({
   }
 
   const visible = (versions ?? []).filter((version) => !hideAuto || version.source !== "auto");
+
+  if (diff) {
+    const added = diff.rows.filter((row) => row.kind === "add").length;
+    const removed = diff.rows.filter((row) => row.kind === "del").length;
+    const changed = diff.rows.filter((row) => row.kind === "change").length;
+
+    return (
+      <Modal title={`Diff · ${fileName}`} onClose={() => setDiff(null)}>
+        <div className="flex items-center gap-3 border-b border-rule px-4 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+          <span>{new Date(diff.at).toLocaleString()}</span>
+          <span>→ saved now</span>
+          <span className="ml-auto">
+            +{added} −{removed}
+            {changed > 0 ? ` ~${changed}` : ""}
+          </span>
+        </div>
+
+        <div className="max-h-[56vh] overflow-auto bg-ground/40 font-mono text-[11px] leading-[1.6]">
+          <table className="w-full border-collapse">
+            <tbody>
+              {diff.rows.map((row, index) => (
+                <tr key={index}>
+                  <td className="w-10 select-none border-r border-rule px-2 text-right text-[10px] text-ink-faint">
+                    {row.leftNo ?? ""}
+                  </td>
+                  <td
+                    className={[
+                      "whitespace-pre px-3 text-ink-dim",
+                      row.kind === "del" || row.kind === "change"
+                        ? "bg-[var(--color-diff-del)]"
+                        : "",
+                    ].join(" ")}
+                  >
+                    {row.left ?? ""}
+                  </td>
+                  <td className="w-10 select-none border-l border-r border-rule px-2 text-right text-[10px] text-ink-faint">
+                    {row.rightNo ?? ""}
+                  </td>
+                  <td
+                    className={[
+                      "whitespace-pre px-3 text-ink-dim",
+                      row.kind === "add" || row.kind === "change"
+                        ? "bg-[var(--color-diff-add)]"
+                        : "",
+                    ].join(" ")}
+                  >
+                    {row.right ?? ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {diff.truncated ? (
+          <p className="border-t border-rule px-4 py-2 text-[11px] text-ink-faint">
+            Diff truncated; only the first rows are shown.
+          </p>
+        ) : null}
+
+        <div className="flex justify-end gap-2 px-4 py-2">
+          <button
+            type="button"
+            onClick={() => setDiff(null)}
+            className="h-7 border border-rule px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-dim"
+          >
+            Back to versions
+          </button>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal title={`Version history · ${fileName}`} onClose={onClose}>
@@ -1051,6 +1149,14 @@ export function VersionHistoryDialog({
                 </span>
               ) : (
                 <span className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={diffBusy === version.id}
+                    onClick={() => void showDiff(version)}
+                    className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint hover:text-ink disabled:opacity-40"
+                  >
+                    diff
+                  </button>
                   <button
                     type="button"
                     disabled={busyId === version.id}
@@ -1212,6 +1318,113 @@ export function ConfirmDialog({
             className="h-8 border border-accent px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--color-accent-text)]"
           >
             {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * Upload one or more text files. Language comes from the extension; unknown
+ * types join the Markdown family, and `.txt` is renamed to `.md` because that
+ * is how the editor stores plain text.
+ */
+export function ImportFileDialog({
+  folderId,
+  folderName,
+  onClose,
+  onImported,
+}: {
+  folderId: string | null;
+  folderName: string;
+  onClose: () => void;
+  onImported: (count: number) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<number | null>(null);
+
+  async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
+    const list = Array.from(event.target.files ?? []);
+    if (list.length === 0) return;
+
+    setBusy(true);
+    setError(null);
+    let imported = 0;
+
+    for (const upload of list) {
+      let text = "";
+      try {
+        text = await upload.text();
+      } catch {
+        setError(`${upload.name}: could not be read.`);
+        continue;
+      }
+
+      const shape = describeImport(upload.name);
+      const created = await createFile({
+        folderId,
+        name: shape.name,
+        kind: shape.kind,
+        language: shape.language,
+      });
+
+      if (!created.ok) {
+        setError(`${upload.name}: ${created.error}`);
+        continue;
+      }
+
+      if (created.id) {
+        const saved = await saveFile(created.id, text, 1);
+        if (!saved.ok) {
+          setError(`${upload.name}: ${saved.error}`);
+          continue;
+        }
+      }
+
+      imported += 1;
+    }
+
+    setBusy(false);
+    setDone(imported);
+    if (imported > 0) onImported(imported);
+  }
+
+  return (
+    <Modal title={`Import into ${folderName}`} onClose={onClose}>
+      <div className="space-y-4 p-4">
+        <p className="text-[12px] leading-relaxed text-ink-dim">
+          Pick text files. The extension decides the language: <code>.py</code>, <code>.js</code>,{" "}
+          <code>.ts</code>, <code>.go</code>, <code>.rs</code>, <code>.sql</code>,{" "}
+          <code>.sh</code>, <code>.html</code>, <code>.css</code>, <code>.cpp</code>,{" "}
+          <code>.json</code> and <code>.yaml</code> become code files. Everything else —
+          including <code>.txt</code> — becomes Markdown.
+        </p>
+
+        <input
+          type="file"
+          multiple
+          onChange={(event) => void handleFiles(event)}
+          disabled={busy}
+          className="block w-full border border-rule bg-ground px-3 py-2 text-[12px] text-ink-dim file:mr-3 file:border-0 file:bg-transparent file:font-mono file:text-[10px] file:uppercase file:tracking-[0.1em] file:text-ink"
+        />
+
+        {busy ? <p className="text-[11px] text-ink-faint">Importing…</p> : null}
+        {done !== null && !busy ? (
+          <p className="text-[11px] text-ink-dim">
+            Imported {done} file{done === 1 ? "" : "s"}.
+          </p>
+        ) : null}
+        {error ? <p className="text-[11px] text-red-300">{error}</p> : null}
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-8 border border-rule px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-dim"
+          >
+            Close
           </button>
         </div>
       </div>

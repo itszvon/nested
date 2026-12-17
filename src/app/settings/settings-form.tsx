@@ -3,7 +3,12 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FONT_SIZES, type EditorSettings } from "@/lib/settings";
+import {
+  EDITOR_FONTS,
+  FONT_SIZES,
+  SPELL_LANGUAGES,
+  type EditorSettings,
+} from "@/lib/settings";
 import { THEMES } from "@/lib/themes";
 import { applyTheme } from "@/lib/theme-client";
 import {
@@ -36,6 +41,7 @@ function navFor(isAdmin: boolean): Array<{ group: string; links: Array<[string, 
       links: [
         ["#theme", "Theme"],
         ["#editor", "Editor"],
+        ["/settings/shortcuts", "Cmd shortcuts"],
         ["#shortcuts", "Shortcuts"],
       ],
     },
@@ -753,6 +759,53 @@ export function SettingsForm({
               {FONT_SIZES.map((size) => (
                 <option key={size} value={size}>
                   {size}px
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className={label} htmlFor="font-family">
+              Editor font
+            </label>
+            <select
+              id="font-family"
+              value={prefs.fontFamily}
+              onChange={(event) =>
+                void savePrefs({
+                  ...prefs,
+                  fontFamily: event.target.value as EditorSettings["fontFamily"],
+                })
+              }
+              className={field}
+            >
+              {EDITOR_FONTS.map((font) => (
+                <option key={font.id} value={font.id}>
+                  {font.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className={label} htmlFor="spell-language">
+              Spellcheck language
+            </label>
+            <select
+              id="spell-language"
+              value={prefs.spellLanguage}
+              disabled={!prefs.spellcheck}
+              onChange={(event) =>
+                void savePrefs({
+                  ...prefs,
+                  spellLanguage: event.target.value as EditorSettings["spellLanguage"],
+                })
+              }
+              className={field}
+            >
+              {SPELL_LANGUAGES.map((language) => (
+                <option key={language.id} value={language.id}>
+                  {language.label}
                 </option>
               ))}
             </select>

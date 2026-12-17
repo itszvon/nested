@@ -66,6 +66,7 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
       ) : null}
 
       <div
+        data-focus-hide
         style={{ width }}
         className={[
           "z-40 flex h-full max-w-[85vw] shrink-0 transition-transform duration-150 md:static md:max-w-none md:translate-x-0",

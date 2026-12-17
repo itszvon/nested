@@ -233,6 +233,54 @@ export async function listVersions(
   return { ok: true, versions: (data ?? []) as VersionSummary[] };
 }
 
+export type SearchHit = {
+  kind: "file" | "version";
+  id: string;
+  fileId: string;
+  name: string;
+  snippet: string;
+  at: string;
+};
+
+/**
+ * Full-text search over file names, contents and version history. One RPC:
+ * Postgres ranks and highlights, the client only renders.
+ */
+export async function searchWorkspace(
+  query: string,
+): Promise<{ ok: true; hits: SearchHit[] } | { ok: false; error: string }> {
+  await requireUser();
+  const trimmed = query.trim();
+  if (trimmed.length < 2) return { ok: true, hits: [] };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("search_workspace", {
+    p_query: trimmed,
+    p_limit: 8,
+  });
+
+  if (error) return { ok: false, error: explain(error.message) };
+  return { ok: true, hits: (data ?? []) as SearchHit[] };
+}
+
+/** One stored version's content, for the diff view. */
+export async function getVersionContent(
+  versionId: string,
+): Promise<{ ok: true; content: string; at: string } | { ok: false; error: string }> {
+  await requireUser();
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("versions")
+    .select("content, created_at")
+    .eq("id", versionId)
+    .maybeSingle();
+
+  if (error) return { ok: false, error: explain(error.message) };
+  if (!data) return { ok: false, error: "That version no longer exists." };
+  return { ok: true, content: data.content, at: data.created_at };
+}
+
 /**
  * Returns the stored content. It does not write the file: the caller puts it
  * in the buffer, and the user decides whether to save it.
