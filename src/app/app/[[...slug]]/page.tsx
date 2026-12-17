@@ -9,6 +9,7 @@ import { readSettings } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspaceRows } from "@/lib/workspace";
 import { appUrl, isFileId } from "@/lib/app-url";
+import { ThemeSync } from "@/app/theme-sync";
 import { signOut } from "../actions";
 import { CommandPalette } from "../command-palette";
 import { FileTabs } from "../tabs";
@@ -111,6 +112,7 @@ export default async function AppPage({
       data-theme={settings.theme}
       className="flex h-dvh flex-col bg-ground text-ink"
     >
+      <ThemeSync theme={settings.theme} />
       <header className="flex h-10 shrink-0 items-center gap-3 border-b border-rule px-3">
         <Link
           href="/home"

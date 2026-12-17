@@ -52,8 +52,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body
         suppressHydrationWarning
-        className="min-h-full bg-neutral-950 text-neutral-100"
+        className="min-h-full bg-ground text-ink"
       >
+        {/* Runs before the page paints: a signed-in theme from the last visit
+            is applied here, so navigation and loading screens never flash the
+            default palette. The server value corrects it after hydration. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(/^\\/(app|settings)(\\/|$)/.test(location.pathname)){var t=localStorage.getItem('nested.theme');if(t)document.documentElement.dataset.theme=t}}catch(e){}",
+          }}
+        />
         {children}
       </body>
     </html>

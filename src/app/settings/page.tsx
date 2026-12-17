@@ -6,6 +6,7 @@ import { isCurrentUserAdmin } from "@/lib/admin";
 import { isSupabaseConfigured } from "@/lib/env";
 import { readSettings } from "@/lib/settings";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { ThemeSync } from "@/app/theme-sync";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = {
@@ -88,6 +89,7 @@ export default async function SettingsPage() {
 
   return (
     <div data-theme={settings.theme} className="min-h-dvh bg-ground text-ink">
+      <ThemeSync theme={settings.theme} />
       <header className="flex h-12 items-center gap-4 border-b border-rule px-4">
         <Link
           href="/app"

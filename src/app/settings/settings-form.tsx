@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FONT_SIZES, type EditorSettings } from "@/lib/settings";
 import { THEMES } from "@/lib/themes";
+import { applyTheme } from "@/lib/theme-client";
 import {
   changeEmail,
   confirmEmailChange,
@@ -292,6 +293,8 @@ export function SettingsForm({
   }
 
   async function savePrefs(next: EditorSettings) {
+    // Repaint before the round trip, so picking a theme is instant.
+    if (next.theme !== prefs.theme) applyTheme(next.theme);
     setPrefs(next);
     setPrefsState("saving");
     const result = await updateEditorSettings(next);
